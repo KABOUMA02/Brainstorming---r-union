@@ -7,7 +7,7 @@
 
 ## État actuel
 - Application complète et testée : `anfama-workshop.html`.
-- **2 espaces de marque** (Anfama Consulting / Studio) + création libre via bouton « ＋ ». Données isolées, thème de couleur par marque.
+- **2 espaces de marque** (Anfama Consulting / Studio) + création libre via bouton « ＋ » (les nouveaux espaces sont **vierges**). Données isolées, thème de couleur par marque.
 - **Filtre par type** (Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio) sur toutes les sections.
 - 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 📌 parking, 🗑 supprimer, **mode sélection multiple**) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, **années 2026-2030** avec sélecteur toujours visible, zoom 1/2/3 mois, fiche latérale) · Parking Lot (liège + post-it).
 - Boutons des cartes : 📌 (épingle, gauche) puis 🗑 (supprimer, droite).
@@ -49,8 +49,10 @@
 | 24 | 2026-06-11 | Gantt : vue Mois filtrée par année (12 mois affichés), drag adapté à la fenêtre visible |
 | 25 | 2026-06-11 | MAJ automatique HANDOFF (multiple de 5) |
 | 26 | 2026-06-11 | Suppression du logo « anfama. » dans l'en-tête (sous-titre agrandi) |
+| 27 | 2026-06-11 | Nouvel espace créé via « ＋ » = complètement vierge (aucun sujet pré-chargé) |
+| 28 | 2026-06-11 | Animations : entrée de phase en cascade, barres Gantt qui poussent, survols (cartes, post-it, avatars), modales |
 
 ## Compteur de modifications
-- **Total : 26**
+- **Total : 28**
 - Dernière mise à jour automatique du handoff : modification n°25
 - Prochaine mise à jour automatique : modification n°30
