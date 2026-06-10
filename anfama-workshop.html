@@ -81,8 +81,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 
 /* TOPIC GRID */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:13px;}
-.tcard{background:#fff;border:2px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden;}
-.tcard:hover{border-color:var(--orange);box-shadow:0 4px 14px rgba(249,115,22,.13);transform:translateY(-1px);}
+.tcard{background:#fff;border:2px solid var(--border);border-radius:var(--radius);padding:14px;cursor:grab;transition:box-shadow .15s,border-color .15s,opacity .15s;position:relative;overflow:hidden;}
+.tcard:hover{border-color:var(--orange);box-shadow:0 4px 14px rgba(249,115,22,.13);}
+.tcard:active{cursor:grabbing;}
+.tcard.dragging{opacity:.4;}
+.tcard.dragover{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-lt);}
 .tcard.voted{border-color:var(--green);}
 .stripe{position:absolute;top:0;left:0;right:0;height:3px;}
 .vcnt{position:absolute;top:10px;right:10px;background:var(--orange);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
@@ -95,6 +98,19 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .vdot{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;}
 .add-card{background:#fff;border:2px dashed var(--border);border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-height:120px;color:var(--muted);font-size:12px;font-weight:500;transition:all .15s;}
 .add-card:hover{border-color:var(--orange);color:var(--orange);}
+/* PEOPLE MENU (popover ajout de personnes) */
+.pmenu{position:fixed;z-index:1200;background:#fff;border:1px solid var(--border);border-radius:11px;box-shadow:0 14px 38px rgba(0,0,0,.24);padding:6px;min-width:208px;max-height:300px;overflow-y:auto;animation:pop .12s ease;}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.pmenu-h{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:6px 8px 5px;line-height:1.3;}
+.pmenu-it{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;}
+.pmenu-it:hover{background:var(--bg);}
+.pmenu-it.on{background:var(--orange-lt);}
+.pm-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;}
+.pm-nm{flex:1;}
+.pm-chk{color:var(--orange);font-weight:700;width:14px;text-align:center;}
+.pmenu-add{padding:8px;border-top:1px solid var(--border);margin-top:4px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:8px;}
+.pmenu-add:hover{color:var(--orange);background:var(--bg);}
+.dcount{background:var(--orange);color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;margin-left:1px;}
 
 /* Category badges */
 .cm{background:#FEF3C7;color:#92400E;}.cr{background:#DCFCE7;color:#14532D;}
@@ -394,7 +410,7 @@ function activate(key){
   if(!S.team.find(m=>m.id===S.voter))S.voter=S.team[0]?S.team[0].id:null;
   applyTheme(key);
 }
-window.switchSpace=key=>{if(key===APP.active)return;persist();APP.active=key;activate(key);S.phase=1;S.ficheId=null;S.selT=null;S.actP=null;S.ep=null;persist();render();};
+window.switchSpace=key=>{if(key===APP.active)return;closePeople();persist();APP.active=key;activate(key);S.phase=1;S.ficheId=null;S.selT=null;S.actP=null;S.ep=null;persist();render();};
 async function persist(){
   try{
     const sp=APP.spaces[APP.active];
@@ -457,35 +473,61 @@ function render(){
   else app.innerHTML=p5();
   document.getElementById('fiche').innerHTML=S.ficheId?ficheHTML(S.ficheId):'';
 }
-window.go=n=>{S.phase=n;render();};
+window.go=n=>{closePeople();S.phase=n;render();};
 
 // ─── PHASE 1 · BRAINSTORMING ─────────────────────────────────────
 function p1(){
   const active=S.topics.filter(t=>!t.parked);
-  const sorted=[...active].sort((a,b)=>b.votes.length-a.votes.length);
   return `
-<div class="ph"><div class="ph-l"><h1>💡 Brainstorming</h1><p>Votez pour les sujets importants · 📌 mettez en parking ceux à différer</p></div>
+<div class="ph"><div class="ph-l"><h1>💡 Brainstorming</h1><p>Glissez les cartes pour les réorganiser · cliquez pour ajouter des personnes · 📌 parking</p></div>
 <div class="ph-r"><button class="btn ghost" onclick="openAddTopic()">+ Ajouter un sujet</button><button class="btn prim" onclick="go(2)">Prioriser →</button></div></div>
-<div class="tip">👤 Choisissez votre nom ci-dessous, puis <strong>cliquez sur les cartes</strong> pour voter (re-cliquer pour annuler)</div>
+<div class="tip">🖐️ <strong>Glissez les cartes</strong> pour les réorganiser · <strong>cliquez une carte</strong> pour ajouter / retirer des personnes</div>
 <div class="voters">${S.team.map(m=>`<button class="vbtn ${S.voter===m.id?'on':''}" onclick="setVoter('${m.id}')" style="${S.voter===m.id?`border-color:${m.color};background:${m.color}18`:''}"><span class="vd" style="background:${m.color}"></span>${m.label} <small style="opacity:.65">${m.role}</small><strong style="color:${m.color}">${S.topics.reduce((s,t)=>s+(t.votes.includes(m.id)?1:0),0)}</strong></button>`).join('')}</div>
-<div class="tgrid">${sorted.map(tc).join('')}<div class="add-card" onclick="openAddTopic()"><span style="font-size:26px">+</span>Ajouter un sujet</div></div>`;
+<div class="tgrid">${active.map(tc).join('')}<div class="add-card" onclick="openAddTopic()"><span style="font-size:26px">+</span>Ajouter un sujet</div></div>`;
 }
 function tc(t){
-  const c=cat(t);const voted=t.votes.includes(S.voter);
-  return `<div class="tcard ${voted?'voted':''}" onclick="vote('${t.id}')">
+  const c=cat(t);
+  return `<div class="tcard" draggable="true" ondragstart="dragStart(event,'${t.id}')" ondragend="dragEnd(event)" ondragover="dragOver(event,'${t.id}')" ondragleave="dragLeave(event)" ondrop="dropOn(event,'${t.id}')" onclick="openPeople('${t.id}',event.clientX,event.clientY)">
 <div class="stripe" style="background:${c.h}"></div>
 <div class="park-btn" onclick="event.stopPropagation();park('${t.id}')" title="Mettre en parking lot">📌</div>
 ${t.votes.length>0?`<div class="vcnt">${t.votes.length}</div>`:''}
 <span class="ccat ${c.c}">${c.l}</span>
 <div class="ttl">${t.title}</div>
 <div class="tdsc">${t.desc}</div>
-<div class="vrow">${t.votes.map(v=>{const m=member(v);return m?`<div class="vdot" style="background:${m.color}" title="${m.label}">${(m.label[0]||'?').toUpperCase()}</div>`:''}).join('')}</div>
+<div class="vrow">${t.votes.length?t.votes.map(v=>{const m=member(v);return m?`<div class="vdot" style="background:${m.color}" title="${m.label}">${(m.label[0]||'?').toUpperCase()}</div>`:''}).join(''):`<span style="font-size:11px;color:var(--muted)">+ cliquer pour ajouter des personnes</span>`}</div>
 </div>`;
 }
 window.vote=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;const i=t.votes.indexOf(S.voter);if(i>=0)t.votes.splice(i,1);else t.votes.push(S.voter);persist();render();};
 window.setVoter=v=>{S.voter=v;render();};
 window.park=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=true;persist();toast('📌 Déplacé dans le Parking');render();};
 window.unpark=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=false;persist();toast('↩︎ Réactivé');render();};
+
+// ─── MENU PERSONNES (clic sur une carte) ─────────────────────────
+let peopleTid=null,peoplePos={x:0,y:0};
+window.openPeople=(tid,x,y)=>{peopleTid=tid;peoplePos={x,y};renderPeopleMenu();setTimeout(()=>document.addEventListener('pointerdown',peopleOutside),0);};
+function peopleOutside(e){const m=document.getElementById('pmenu');if(m&&!m.contains(e.target))closePeople();}
+function closePeople(){const m=document.getElementById('pmenu');if(m)m.remove();document.removeEventListener('pointerdown',peopleOutside);peopleTid=null;}
+function renderPeopleMenu(){
+  const old=document.getElementById('pmenu');if(old)old.remove();
+  const t=S.topics.find(z=>z.id===peopleTid);if(!t)return;
+  const el=document.createElement('div');el.className='pmenu';el.id='pmenu';
+  el.style.left=Math.max(8,Math.min(peoplePos.x,window.innerWidth-224))+'px';
+  el.style.top=Math.max(8,Math.min(peoplePos.y,window.innerHeight-280))+'px';
+  el.innerHTML=`<div class="pmenu-h">👥 Personnes sur « ${t.title.length>24?t.title.slice(0,24)+'…':t.title} »</div>`+
+    S.team.map(m=>{const on=t.votes.includes(m.id);return `<div class="pmenu-it ${on?'on':''}" onclick="event.stopPropagation();togglePerson('${t.id}','${m.id}')"><span class="pm-av" style="background:${m.color}">${(m.label[0]||'?').toUpperCase()}</span><span class="pm-nm">${m.label} <small style="color:var(--muted);font-weight:500">${m.role}</small></span><span class="pm-chk">${on?'✓':''}</span></div>`;}).join('')+
+    `<div class="pmenu-add" onclick="event.stopPropagation();openTeam()">＋ Nouveau membre</div>`;
+  el.onpointerdown=e=>e.stopPropagation();
+  document.body.appendChild(el);
+}
+window.togglePerson=(tid,mid)=>{const t=S.topics.find(z=>z.id===tid);if(!t)return;const i=t.votes.indexOf(mid);if(i>=0)t.votes.splice(i,1);else t.votes.push(mid);persist();render();renderPeopleMenu();};
+
+// ─── GLISSER-RÉORGANISER les cartes ──────────────────────────────
+let dragTid=null;
+window.dragStart=(e,tid)=>{dragTid=tid;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',tid);}catch(_){}const c=e.currentTarget;if(c)c.classList.add('dragging');};
+window.dragEnd=e=>{const c=e.currentTarget;if(c)c.classList.remove('dragging');document.querySelectorAll('.tcard.dragover').forEach(x=>x.classList.remove('dragover'));dragTid=null;};
+window.dragOver=(e,tid)=>{e.preventDefault();const c=e.currentTarget;if(c&&dragTid&&dragTid!==tid)c.classList.add('dragover');};
+window.dragLeave=e=>{const c=e.currentTarget;if(c)c.classList.remove('dragover');};
+window.dropOn=(e,tid)=>{e.preventDefault();const c=e.currentTarget;if(c)c.classList.remove('dragover');if(!dragTid||dragTid===tid)return;const arr=S.topics;const from=arr.findIndex(x=>x.id===dragTid);const to=arr.findIndex(x=>x.id===tid);if(from<0||to<0)return;const[m]=arr.splice(from,1);arr.splice(to,0,m);dragTid=null;persist();render();};
 
 // ─── PHASE 2 · IMPACT × EFFORT MAP ───────────────────────────────
 function derivePrio(t){
@@ -500,7 +542,7 @@ function p2(){
   return `
 <div class="ph"><div class="ph-l"><h1>🎯 Prioriser les sujets</h1><p>Glissez chaque sujet selon son <strong>impact</strong> et l'<strong>effort</strong> nécessaire</p></div>
 <div class="ph-r"><button class="btn ghost" onclick="go(1)">← Retour</button><button class="btn prim" onclick="go(3)">Projets →</button></div></div>
-<div class="tip">👆 Cliquez un sujet à gauche pour le poser sur la carte, puis <strong>déplacez-le</strong> à la souris pour ajuster impact × effort</div>
+<div class="tip">👆 Cliquez un sujet à gauche pour le poser · <strong>glissez</strong> une pastille pour la positionner · <strong>cliquez-la</strong> pour ajouter des personnes</div>
 <div class="prio-wrap">
   <div>
     <div class="sec-lbl">À placer (${unplaced.length})</div>
@@ -526,8 +568,8 @@ function p2(){
       <div class="ax-lbl al-bot">↓ Faible impact</div>
       <div class="ax-lbl al-left">← Faible effort</div>
       <div class="ax-lbl al-right">Fort effort →</div>
-      ${placed.map(t=>`<div class="dot" id="dot-${t.id}" style="left:${t.mx}%;top:${t.my}%;border-color:${cat(t).h}" onpointerdown="startDotDrag(event,'${t.id}')" title="${t.title} — double-clic pour retirer" ondblclick="unplace('${t.id}')">
-        <span class="ddot" style="background:${cat(t).h}"></span><span class="dtx">${t.title.length>22?t.title.slice(0,22)+'…':t.title}</span>
+      ${placed.map(t=>`<div class="dot" id="dot-${t.id}" style="left:${t.mx}%;top:${t.my}%;border-color:${cat(t).h}" onpointerdown="startDotDrag(event,'${t.id}')" title="${t.title} — glisser pour déplacer · cliquer pour ajouter des personnes">
+        <span class="ddot" style="background:${cat(t).h}"></span><span class="dtx">${t.title.length>20?t.title.slice(0,20)+'…':t.title}</span>${t.votes.length?`<span class="dcount">${t.votes.length}</span>`:''}
       </div>`).join('')}
     </div>
   </div>
@@ -535,21 +577,22 @@ function p2(){
 }
 window.placeOnPlane=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.mx=50;t.my=42;derivePrio(t);persist();render();};
 window.unplace=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.mx=null;t.my=null;t.prio=null;persist();render();};
-let _drag=null;
 window.startDotDrag=(e,tid)=>{
   e.preventDefault();
   const plane=document.getElementById('plane');if(!plane)return;
   const rect=plane.getBoundingClientRect();const dot=document.getElementById('dot-'+tid);
+  const sx=e.clientX,sy=e.clientY;let moved=false,last={mx:null,my:null};
   const onMove=ev=>{
+    if(Math.abs(ev.clientX-sx)>4||Math.abs(ev.clientY-sy)>4)moved=true;
     let mx=(ev.clientX-rect.left)/rect.width*100,my=(ev.clientY-rect.top)/rect.height*100;
     mx=Math.max(5,Math.min(95,mx));my=Math.max(5,Math.min(95,my));
-    if(dot){dot.style.left=mx+'%';dot.style.top=my+'%';dot.style.borderColor=cat(S.topics.find(x=>x.id===tid)).h;}
-    _drag={tid,mx,my};
+    if(dot){dot.style.left=mx+'%';dot.style.top=my+'%';}
+    last={mx,my};
   };
-  const onUp=()=>{
+  const onUp=ev=>{
     document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);
-    if(_drag&&_drag.tid===tid){const t=S.topics.find(x=>x.id===tid);if(t){t.mx=_drag.mx;t.my=_drag.my;derivePrio(t);persist();render();}}
-    _drag=null;
+    if(moved&&last.mx!=null){const t=S.topics.find(x=>x.id===tid);if(t){t.mx=last.mx;t.my=last.my;derivePrio(t);persist();render();}}
+    else{openPeople(tid,ev.clientX,ev.clientY);}
   };
   document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
 };
@@ -990,7 +1033,7 @@ window.addTopic=()=>{
 function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
 
 // ─── INIT ───────────────────────────────────────────────────────
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMdl();closeTeam();if(S.ficheId)closeFiche();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMdl();closeTeam();closePeople();if(S.ficheId)closeFiche();}});
 loadSt().then(()=>render());
 </script>
 </body>
