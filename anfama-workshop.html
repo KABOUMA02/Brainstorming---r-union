@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anfama Workshop · Roadmap Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0F172A;--navy2:#1E293B;--orange:#F97316;--orange-lt:#FFF7ED;
+  --blue:#3B82F6;--green:#22C55E;--red:#EF4444;--yellow:#FBBF24;--purple:#8B5CF6;
+  --bg:#F1F5F9;--card:#FFF;--border:#E2E8F0;--text:#0F172A;--muted:#64748B;--radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
+
+/* HEADER */
+#hdr{background:var(--navy);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--orange);}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;}
+.logo span{color:var(--orange);}
+.hdr-sub{color:#94A3B8;font-size:11px;margin-top:2px;}
+.hdr-r{display:flex;align-items:center;gap:12px;}
+#avatars{display:flex;gap:5px;align-items:center;cursor:pointer;}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.25);}
+.team-btn{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:7px 12px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;}
+.team-btn:hover{background:var(--orange);border-color:var(--orange);}
+
+/* TABS */
+#tabs{background:var(--card);border-bottom:1px solid var(--border);padding:0 26px;display:flex;gap:0;overflow-x:auto;}
+.tab{padding:13px 17px;background:none;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;display:inline-flex;align-items:center;gap:7px;transition:color .15s;}
+.tab:hover{color:var(--orange);}
+.tab.on{color:var(--orange);border-bottom-color:var(--orange);}
+.num{background:var(--navy2);color:#fff;font-size:10px;padding:1px 7px;border-radius:20px;}
+.tab.on .num{background:var(--orange);}
+
+/* MAIN */
+#app{padding:22px 26px;max-width:1440px;margin:0 auto;}
+
+/* PHASE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:14px;flex-wrap:wrap;}
+.ph-l h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;}
+.ph-l p{color:var(--muted);font-size:12px;margin-top:3px;}
+.ph-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;border:none;}
+.prim{background:var(--orange);color:#fff;}
+.prim:hover{background:#EA6D0B;}
+.ghost{background:#fff;color:var(--text);border:2px solid var(--border);}
+.ghost:hover{border-color:var(--navy);}
+.ai-btn{background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff;width:100%;justify-content:center;padding:8px;}
+.ai-btn:hover{opacity:.9;}
+.ai-btn:disabled{opacity:.55;cursor:not-allowed;}
+.save-btn{background:var(--navy);color:#fff;width:100%;justify-content:center;padding:11px;margin-top:12px;}
+.save-btn:hover{background:var(--orange);}
+
+/* TIP */
+.tip{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:9px 14px;font-size:12px;color:#1D4ED8;margin-bottom:16px;display:flex;align-items:flex-start;gap:8px;}
+.tip-sel{background:#FFF7ED;border-color:#FED7AA;color:#C2410C;}
+
+/* STATS */
+.stats{display:flex;gap:9px;margin-bottom:18px;flex-wrap:wrap;}
+.stat{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:11px 16px;text-align:center;min-width:90px;}
+.stat .n{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--orange);}
+.stat .l{font-size:10px;color:var(--muted);margin-top:1px;}
+
+/* VOTER BAR */
+.voters{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.vbtn{padding:7px 13px;border-radius:30px;border:2px solid var(--border);background:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;}
+.vbtn .vd{width:8px;height:8px;border-radius:50%;}
+
+/* TOPIC GRID */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:13px;}
+.tcard{background:#fff;border:2px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden;}
+.tcard:hover{border-color:var(--orange);box-shadow:0 4px 14px rgba(249,115,22,.13);transform:translateY(-1px);}
+.tcard.voted{border-color:var(--green);}
+.stripe{position:absolute;top:0;left:0;right:0;height:3px;}
+.vcnt{position:absolute;top:10px;right:10px;background:var(--orange);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+.park-btn{position:absolute;top:9px;right:38px;background:#fff;border:1px solid var(--border);border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;z-index:2;transition:all .15s;}
+.park-btn:hover{border-color:var(--orange);background:var(--orange-lt);}
+.ccat{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-bottom:9px;display:inline-block;}
+.ttl{font-weight:600;font-size:13px;line-height:1.4;margin-bottom:7px;}
+.tdsc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:9px;}
+.vrow{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+.vdot{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;}
+.add-card{background:#fff;border:2px dashed var(--border);border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-height:120px;color:var(--muted);font-size:12px;font-weight:500;transition:all .15s;}
+.add-card:hover{border-color:var(--orange);color:var(--orange);}
+
+/* Category badges */
+.cm{background:#FEF3C7;color:#92400E;}.cr{background:#DCFCE7;color:#14532D;}
+.cp{background:#DBEAFE;color:#1E40AF;}.cc{background:#F3E8FF;color:#6B21A8;}
+.cs{background:#CCFBF1;color:#134E4A;}.cg{background:#FFEDD5;color:#9A3412;}
+.cst{background:#FFE4E6;color:#9F1239;}
+
+/* PRIORITIZATION — IMPACT × EFFORT MAP */
+.prio-wrap{display:grid;grid-template-columns:230px 1fr;gap:18px;}
+.plist{display:flex;flex-direction:column;gap:6px;}
+.sec-lbl{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px;}
+.pitem{background:#fff;border:2px solid var(--border);border-radius:8px;padding:9px 12px;cursor:pointer;font-size:12px;font-weight:500;transition:all .15s;line-height:1.35;}
+.pitem:hover{border-color:var(--orange);}
+.pitem.done{opacity:.55;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.pitem.done:hover{opacity:1;border-color:var(--muted);}
+.plane-box{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px 18px 8px;}
+.plane-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;text-align:center;background:#EAF0FF;color:#1E40AF;border-radius:30px;padding:7px 0;margin:0 auto 14px;max-width:230px;}
+.plane{position:relative;width:100%;aspect-ratio:1.35/1;min-height:380px;}
+.qz{position:absolute;width:50%;height:50%;padding:12px;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;display:flex;flex-direction:column;}
+.qz span{font-size:9px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);margin-top:2px;}
+.qz-tl{left:0;top:0;align-items:flex-start;color:#16A34A;background:rgba(34,197,94,.05);}
+.qz-tr{right:0;top:0;align-items:flex-end;text-align:right;color:#1D4ED8;background:rgba(59,130,246,.05);}
+.qz-bl{left:0;bottom:0;align-items:flex-start;justify-content:flex-end;color:#B45309;background:rgba(245,158,11,.05);}
+.qz-br{right:0;bottom:0;align-items:flex-end;justify-content:flex-end;text-align:right;color:#DC2626;background:rgba(239,68,68,.05);}
+.axis-v{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--navy);transform:translateX(-1px);}
+.axis-h{position:absolute;top:50%;left:0;right:0;height:2px;background:var(--navy);transform:translateY(-1px);}
+.axis-v::before,.axis-v::after,.axis-h::before,.axis-h::after{content:'';position:absolute;border:6px solid transparent;}
+.axis-v::before{top:-1px;left:-5px;border-bottom-color:var(--navy);}
+.axis-v::after{bottom:-1px;left:-5px;border-top-color:var(--navy);}
+.axis-h::before{left:-1px;top:-5px;border-right-color:var(--navy);}
+.axis-h::after{right:-1px;top:-5px;border-left-color:var(--navy);}
+.ax-lbl{position:absolute;font-size:10px;font-weight:700;color:var(--navy);background:#fff;padding:1px 4px;}
+.al-top{left:50%;top:-2px;transform:translateX(8px);}
+.al-bot{left:50%;bottom:-2px;transform:translateX(8px);}
+.al-left{left:2px;top:50%;transform:translateY(-130%);}
+.al-right{right:2px;top:50%;transform:translateY(-130%);}
+.dot{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid;border-radius:20px;padding:5px 10px 5px 7px;font-size:10px;font-weight:600;cursor:grab;box-shadow:0 3px 9px rgba(0,0,0,.13);display:flex;align-items:center;gap:5px;max-width:170px;touch-action:none;user-select:none;z-index:5;}
+.dot:active{cursor:grabbing;z-index:9;}
+.dot .ddot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dot .dtx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* PROJECTS */
+.proj-wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;}
+.prj-item{background:#fff;border:2px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .15s;margin-bottom:7px;}
+.prj-item:hover{border-color:var(--orange);}
+.prj-item.on{border-color:var(--orange);background:var(--orange-lt);}
+.prj-dot{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.prj-nm{font-weight:600;font-size:13px;}
+.prj-mt{font-size:11px;color:var(--muted);margin-top:2px;}
+.pform{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:sticky;top:10px;max-height:calc(100vh - 120px);overflow-y:auto;}
+.pform-ttl{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;}
+.field{margin-bottom:13px;}
+.field label{display:block;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px;}
+.field input,.field textarea,.field select{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:#fff;transition:border-color .15s;}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--orange);}
+.field textarea{resize:vertical;min-height:70px;}
+.owners-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.ochip{padding:5px 11px;border-radius:20px;border:2px solid var(--border);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;}
+.add-mini{padding:5px 11px;border-radius:20px;border:2px dashed var(--border);font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);background:#fff;}
+.add-mini:hover{border-color:var(--orange);color:var(--orange);}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.color-row{display:flex;gap:7px;flex-wrap:wrap;}
+.csw{width:22px;height:22px;border-radius:5px;cursor:pointer;transition:transform .1s;}
+.csw:hover{transform:scale(1.2);}
+.ai-out-box{background:#F5F3FF;border:1px solid #C4B5FD;border-radius:7px;padding:10px 12px;font-size:12px;line-height:1.6;color:#4C1D95;margin-bottom:8px;max-height:105px;overflow-y:auto;}
+
+/* ROADMAP / GANTT */
+.leg-row{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:16px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:12px;}
+.leg-sq{width:10px;height:10px;border-radius:3px;}
+.gantt-outer{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:var(--radius);}
+.gantt-hdr{display:flex;border-bottom:2px solid var(--border);background:var(--bg);border-radius:var(--radius) var(--radius) 0 0;}
+.gc-lbl{min-width:220px;max-width:220px;padding:9px 12px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.5px;border-right:1px solid var(--border);}
+.gc-months{flex:1;display:flex;min-width:760px;}
+.gc-m{flex:1;min-width:46px;text-align:center;padding:7px 2px;font-size:10px;font-weight:600;color:var(--muted);border-left:1px solid var(--border);}
+.gc-m.now{color:var(--orange);background:var(--orange-lt);font-weight:800;}
+.gr{display:flex;border-top:1px solid var(--border);}
+.gr-l{min-width:220px;max-width:220px;padding:8px 12px;border-right:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.cstrip{width:4px;height:32px;border-radius:3px;flex-shrink:0;}
+.gr-nm{font-size:11px;font-weight:600;line-height:1.3;}
+.gr-ow{display:flex;gap:3px;margin-top:3px;}
+.oa{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700;}
+.gr-t{flex:1;position:relative;height:46px;overflow:hidden;min-width:760px;}
+.gcol{position:absolute;top:0;bottom:0;border-left:1px solid #F1F5F9;}
+.gcol.now{border-left-color:rgba(249,115,22,.4);background:rgba(249,115,22,.03);}
+.gbar{position:absolute;top:7px;height:30px;border-radius:6px;display:flex;align-items:center;padding:0 9px;font-size:10px;font-weight:600;color:#fff;cursor:grab;overflow:hidden;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.18);transition:filter .15s;touch-action:none;user-select:none;}
+.gbar:hover{filter:brightness(1.08);}
+.gbar:active{cursor:grabbing;}
+.gh{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;z-index:3;}
+.gh-l{left:0;border-radius:6px 0 0 6px;}
+.gh-r{right:0;border-radius:0 6px 6px 0;}
+.gh:hover{background:rgba(255,255,255,.35);}
+.gbar-lab{flex:1;overflow:hidden;text-overflow:ellipsis;pointer-events:none;padding:0 3px;}
+
+/* SIDE FICHE DRAWER */
+.drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:900;animation:fade .2s ease;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:94vw;background:#fff;z-index:901;box-shadow:-12px 0 40px rgba(0,0,0,.2);display:flex;flex-direction:column;animation:slidein .25s ease;}
+@keyframes slidein{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.dr-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;}
+.dr-strip{width:5px;align-self:stretch;border-radius:4px;flex-shrink:0;}
+.dr-title-in{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;border:none;width:100%;padding:2px 0;color:var(--text);}
+.dr-title-in:focus{outline:none;border-bottom:2px solid var(--orange);}
+.dr-close{background:var(--bg);border:none;border-radius:8px;width:30px;height:30px;font-size:16px;cursor:pointer;flex-shrink:0;color:var(--muted);}
+.dr-close:hover{background:var(--red);color:#fff;}
+.dr-body{padding:16px 18px;overflow-y:auto;flex:1;}
+.dr-sec{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin:16px 0 8px;}
+.dr-sec:first-child{margin-top:0;}
+.status-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.schip{padding:6px 12px;border-radius:20px;border:2px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;background:#fff;transition:all .15s;}
+.schip.on-todo{border-color:var(--muted);background:#F1F5F9;color:var(--navy);}
+.schip.on-wip{border-color:var(--blue);background:#DBEAFE;color:#1E40AF;}
+.schip.on-done{border-color:var(--green);background:#DCFCE7;color:#14532D;}
+.dr-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.dr-dates input{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;}
+.dr-dates input:focus{outline:none;border-color:var(--orange);}
+.dr-ta{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;resize:vertical;min-height:60px;}
+.dr-ta:focus{outline:none;border-color:var(--orange);}
+.task{background:var(--bg);border-radius:8px;padding:9px 10px;margin-bottom:7px;}
+.task-top{display:flex;align-items:flex-start;gap:8px;}
+.task-chk{width:18px;height:18px;border-radius:5px;border:2px solid var(--border);background:#fff;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;margin-top:1px;}
+.task-chk.on{background:var(--green);border-color:var(--green);}
+.task-tx{flex:1;font-size:12px;line-height:1.4;}
+.task.done .task-tx{text-decoration:line-through;color:var(--muted);}
+.task-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;flex-shrink:0;}
+.task-del:hover{color:var(--red);}
+.task-who{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px;padding-left:26px;}
+.wchip{width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;cursor:pointer;border:2px solid;transition:all .12s;}
+.add-task-row{display:flex;gap:6px;margin-top:8px;}
+.add-task-row input{flex:1;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;}
+.add-task-row input:focus{outline:none;border-color:var(--orange);}
+.add-task-row button{background:var(--navy);color:#fff;border:none;border-radius:7px;padding:0 14px;font-size:16px;cursor:pointer;}
+.add-task-row button:hover{background:var(--orange);}
+
+/* PARKING LOT */
+.park-board{background:linear-gradient(135deg,#C8A876,#B8945E);background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.018) 0 12px,rgba(255,255,255,.018) 12px 24px),linear-gradient(135deg,#CDA873,#B68C52);border:10px solid #7A5C36;border-radius:14px;box-shadow:inset 0 0 60px rgba(0,0,0,.18);padding:26px 20px;min-height:420px;display:flex;flex-wrap:wrap;gap:20px;align-content:flex-start;}
+.note{position:relative;width:200px;min-height:150px;padding:30px 16px 16px;font-family:'Inter',sans-serif;box-shadow:3px 5px 12px rgba(0,0,0,.22);display:flex;flex-direction:column;transition:transform .15s;}
+.note:hover{transform:scale(1.03) rotate(0deg)!important;z-index:5;}
+.note::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F87171,#B91C1C);box-shadow:0 2px 4px rgba(0,0,0,.4);}
+.note-cat{font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;align-self:flex-start;padding:2px 6px;border-radius:4px;margin-bottom:7px;background:rgba(255,255,255,.5);}
+.note-title{font-weight:700;font-size:13px;line-height:1.35;margin-bottom:5px;color:#1F2937;}
+.note-tx{flex:1;font-size:12px;line-height:1.45;color:#374151;background:transparent;border:none;resize:none;font-family:'Inter',sans-serif;width:100%;}
+.note-tx:focus{outline:none;}
+.note-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.18);}
+.note-auth{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:#4B5563;}
+.note-acts{display:flex;gap:4px;}
+.note-acts button{background:rgba(255,255,255,.55);border:none;border-radius:5px;width:24px;height:24px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.note-acts button:hover{background:#fff;}
+.add-note{width:200px;min-height:150px;border:3px dashed rgba(255,255,255,.6);border-radius:4px;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;cursor:pointer;font-weight:600;font-size:13px;transition:all .15s;}
+.add-note:hover{background:rgba(255,255,255,.25);border-color:#fff;}
+.park-empty{color:rgba(255,255,255,.85);text-align:center;width:100%;padding:30px;font-size:13px;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.modal{background:#fff;border-radius:var(--radius);padding:22px;width:90%;max-width:455px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto;}
+.modal h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:14px;}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+.mb-cancel{padding:9px 18px;background:none;border:2px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer;}
+.mb-ok{padding:9px 18px;background:var(--orange);color:#fff;border:none;border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+/* TEAM MODAL */
+.tm-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border);}
+.tm-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.tm-fields{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.tm-fields input{width:100%;padding:6px 9px;border:1.5px solid var(--border);border-radius:6px;font-family:'Inter',sans-serif;font-size:12px;}
+.tm-fields input:focus{outline:none;border-color:var(--orange);}
+.tm-colors{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;}
+.tm-csw{width:16px;height:16px;border-radius:4px;cursor:pointer;}
+.tm-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;flex-shrink:0;}
+.tm-del:hover{color:var(--red);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:2000;animation:su .25s ease;}
+@keyframes su{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* EMPTY */
+.empty{text-align:center;padding:32px;color:var(--muted);}
+.ei{font-size:40px;margin-bottom:9px;}
+.empty p{font-size:13px;line-height:1.5;}
+.warn{background:#FFFBEB;border:1px solid #FDE68A;border-radius:9px;padding:12px 16px;font-size:13px;margin-top:14px;line-height:1.6;}
+
+@media(max-width:800px){
+  #app{padding:14px;}
+  .prio-wrap,.proj-wrap{grid-template-columns:1fr;}
+  .tgrid{grid-template-columns:1fr;}
+  .drawer{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div>
+    <div class="logo">anfama<span>.</span></div>
+    <div class="hdr-sub">🎯 Workshop Stratégique · 10 juin 2026</div>
+  </div>
+  <div class="hdr-r">
+    <button class="team-btn" onclick="openTeam()">⚙️ Équipe</button>
+    <div id="avatars" onclick="openTeam()" title="Cliquer pour modifier l'équipe"></div>
+  </div>
+</div>
+<div id="tabs"></div>
+<div id="app" style="min-height:400px"><div style="text-align:center;padding:60px;color:#94A3B8">Chargement…</div></div>
+<div id="fiche"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────
+const DEFAULT_TEAM=[
+  {id:'Anthony',label:'Anthony',role:'CEO',color:'#F97316'},
+  {id:'Charlie',label:'Charlie',role:'Commercial',color:'#6366F1'},
+  {id:'Florence',label:'Florence',role:'Service client',color:'#EC4899'},
+  {id:'Moi',label:'Moi',role:'Chef de projet · SEO',color:'#0EA5E9'}
+];
+const CATS={
+  marketing:{l:'Marketing',c:'cm',h:'#F59E0B'},
+  rh:{l:'RH',c:'cr',h:'#22C55E'},
+  process:{l:'Process',c:'cp',h:'#3B82F6'},
+  commercial:{l:'Commercial',c:'cc',h:'#A855F7'},
+  strategie:{l:'Stratégie',c:'cs',h:'#14B8A6'},
+  gestion:{l:'Gestion',c:'cg',h:'#F97316'},
+  studio:{l:'Studio',c:'cst',h:'#EF4444'}
+};
+// Quadrants of the Impact × Effort map (kept for projects/roadmap/export labels)
+const QUADS=[
+  {id:'now',l:'Quick wins',i:'🔥',d:'Impact fort · Effort faible'},
+  {id:'plan',l:'Grands projets',i:'📅',d:'Impact fort · Effort élevé'},
+  {id:'del',l:'À déléguer',i:'🤝',d:'Impact faible · Effort faible'},
+  {id:'drop',l:'À éviter',i:'📦',d:'Impact faible · Effort élevé'}
+];
+const PC=['#F97316','#6366F1','#22C55E','#0EA5E9','#EC4899','#EAB308','#8B5CF6','#14B8A6','#EF4444','#0F766E'];
+const NOTE_COLORS=['#FEF3C7','#FBCFE8','#BFDBFE','#BBF7D0','#FED7AA','#DDD6FE','#FECDD3','#A7F3D0'];
+const MN=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const MONTHS=[];
+for(let y=2026;y<=2027;y++) for(let m=0;m<12;m++){
+  if(y===2026&&m<6) continue;
+  MONTHS.push({y,m,key:`${y}-${String(m+1).padStart(2,'0')}`,l:`${MN[m]} ${String(y).slice(2)}`});
+}
+const NM=MONTHS.length;
+function mIdx(k){return MONTHS.findIndex(x=>x.key===k);}
+function cat(t){return CATS[t.cat]||CATS.process;}
+function member(id){return S.team.find(m=>m.id===id);}
+
+// ─── STATE ──────────────────────────────────────────────────────
+let S={
+  phase:1, voter:'Anthony', selT:null, ficheId:null, teamDraft:null,
+  team:JSON.parse(JSON.stringify(DEFAULT_TEAM)),
+  topics:[
+    {id:'t1',title:'Marketing & Com · Consulting',desc:'Refonte site, plateforme de marque, SEO, SEA, réseaux sociaux, e-mailing automation, rédaction de contenu',cat:'marketing',votes:[],mx:null,my:null,prio:null,parked:false},
+    {id:'t2',title:'Recrutement',desc:'Commercial(e) senior spécialisé digital + chef de projet (audits SEO, SEA, gestion sites, livrables)',cat:'rh',votes:[],mx:null,my:null,prio:null,parked:false},
+    {id:'t3',title:'Book tarifs & prestations',desc:'Revoir tarifs, lister toutes les prestations, résoudre le suivi de facturation (perte de temps pour Anthony)',cat:'gestion',votes:[],mx:null,my:null,prio:null,parked:false},
+    {id:'t4',title:'Process internes & templates',desc:'Créer templates pour tous les livrables, standardiser le suivi client et les reportings',cat:'process',votes:[],mx:null,my:null,prio:null,parked:false},
+    {id:'t5',title:'Parcours client complet',desc:'Document "vie du client" : MQL > SQL > client > prestation > reporting > ambassadeur',cat:'commercial',votes:[],mx:null,my:null,prio:null,parked:false},
+    {id:'t6',title:'Cas clients par niche',desc:'Créer des cas clients pour chaque verticale / secteur afin de travailler par niche',cat:'commercial',votes:[],mx:null,my:null,prio:null,parked:false},
+    {id:'t7',title:'Étude de marché agences',desc:'Cartographier la concurrence : agences marketing à Nantes et en France',cat:'strategie',votes:[],mx:null,my:null,prio:null,parked:false},
+    {id:'t8',title:'Stratégie commerciale & production',desc:'Définir la stratégie commerciale et son impact sur l\'organisation de la production',cat:'commercial',votes:[],mx:null,my:null,prio:null,parked:false}
+  ],
+  parking:[], projects:[], actP:null, ep:null
+};
+
+// ─── PERSISTENCE (window.storage + localStorage fallback) ────────
+const store={
+  async set(k,v){try{if(window.storage&&window.storage.set)await window.storage.set(k,v);}catch(e){}try{localStorage.setItem(k,v);}catch(e){}},
+  async get(k){try{if(window.storage&&window.storage.get){const r=await window.storage.get(k);if(r)return r;}}catch(e){}try{const v=localStorage.getItem(k);if(v!=null)return{value:v};}catch(e){}return null;}
+};
+async function persist(){
+  try{await store.set('anf_ws3',JSON.stringify({team:S.team,topics:S.topics,projects:S.projects,parking:S.parking}));}catch(e){}
+}
+async function loadSt(){
+  let d=null;
+  try{const r=await store.get('anf_ws3');if(r)d=JSON.parse(r.value);}catch(e){}
+  if(!d){try{const r=await store.get('anf_ws2');if(r){const o=JSON.parse(r.value);d={topics:o.topics,projects:o.projects};}}catch(e){}}
+  if(d){
+    if(d.team&&d.team.length)S.team=d.team;
+    if(d.topics&&d.topics.length)S.topics=d.topics;
+    if(d.projects)S.projects=d.projects;
+    if(d.parking)S.parking=d.parking;
+  }
+  // migrate old prio-only topics → give them a position on the map
+  S.topics.forEach(t=>{
+    if(t.parked===undefined)t.parked=false;
+    if(t.prio&&(t.mx==null||t.my==null)){
+      const pos={now:[28,28],plan:[72,28],del:[28,72],drop:[72,72]}[t.prio]||[50,50];
+      t.mx=pos[0];t.my=pos[1];
+    }
+  });
+  S.projects.forEach(p=>{if(!p.tasks)p.tasks=[];});
+  if(!S.team.find(m=>m.id===S.voter))S.voter=S.team[0]?S.team[0].id:null;
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────
+const TABS=[
+  {ic:'💡',l:'Brainstorming'},
+  {ic:'🎯',l:'Priorisation'},
+  {ic:'📁',l:'Projets'},
+  {ic:'🗺️',l:'Roadmap'},
+  {ic:'📌',l:'Parking'}
+];
+function render(){
+  const counts=[
+    S.topics.filter(t=>!t.parked).length,
+    S.topics.filter(t=>t.prio&&!t.parked).length,
+    S.projects.length,
+    S.projects.filter(p=>p.start).length,
+    S.topics.filter(t=>t.parked).length+S.parking.length
+  ];
+  document.getElementById('tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${S.phase===i+1?'on':''}" onclick="go(${i+1})">${t.ic} ${t.l}<span class="num">${counts[i]}</span></button>`).join('');
+  document.getElementById('avatars').innerHTML=S.team.map(m=>`<span class="av" style="background:${m.color}" title="${m.label} · ${m.role}">${(m.label[0]||'?').toUpperCase()}</span>`).join('');
+  const app=document.getElementById('app');
+  if(S.phase===1)app.innerHTML=p1();
+  else if(S.phase===2)app.innerHTML=p2();
+  else if(S.phase===3)app.innerHTML=p3();
+  else if(S.phase===4)app.innerHTML=p4();
+  else app.innerHTML=p5();
+  document.getElementById('fiche').innerHTML=S.ficheId?ficheHTML(S.ficheId):'';
+}
+window.go=n=>{S.phase=n;render();};
+
+// ─── PHASE 1 · BRAINSTORMING ─────────────────────────────────────
+function p1(){
+  const active=S.topics.filter(t=>!t.parked);
+  const sorted=[...active].sort((a,b)=>b.votes.length-a.votes.length);
+  return `
+<div class="ph"><div class="ph-l"><h1>💡 Brainstorming</h1><p>Votez pour les sujets importants · 📌 mettez en parking ceux à différer</p></div>
+<div class="ph-r"><button class="btn ghost" onclick="openAddTopic()">+ Ajouter un sujet</button><button class="btn prim" onclick="go(2)">Prioriser →</button></div></div>
+<div class="tip">👤 Choisissez votre nom ci-dessous, puis <strong>cliquez sur les cartes</strong> pour voter (re-cliquer pour annuler)</div>
+<div class="voters">${S.team.map(m=>`<button class="vbtn ${S.voter===m.id?'on':''}" onclick="setVoter('${m.id}')" style="${S.voter===m.id?`border-color:${m.color};background:${m.color}18`:''}"><span class="vd" style="background:${m.color}"></span>${m.label} <small style="opacity:.65">${m.role}</small><strong style="color:${m.color}">${S.topics.reduce((s,t)=>s+(t.votes.includes(m.id)?1:0),0)}</strong></button>`).join('')}</div>
+<div class="stats">
+  <div class="stat"><div class="n">${active.length}</div><div class="l">Sujets actifs</div></div>
+  <div class="stat"><div class="n">${active.reduce((s,t)=>s+t.votes.length,0)}</div><div class="l">Votes</div></div>
+  <div class="stat"><div class="n">${active.filter(t=>t.votes.length>0).length}</div><div class="l">Sujets votés</div></div>
+  <div class="stat"><div class="n">${S.team.filter(m=>S.topics.some(t=>t.votes.includes(m.id))).length}/${S.team.length}</div><div class="l">Membres</div></div>
+</div>
+<div class="tgrid">${sorted.map(tc).join('')}<div class="add-card" onclick="openAddTopic()"><span style="font-size:26px">+</span>Ajouter un sujet</div></div>`;
+}
+function tc(t){
+  const c=cat(t);const voted=t.votes.includes(S.voter);
+  return `<div class="tcard ${voted?'voted':''}" onclick="vote('${t.id}')">
+<div class="stripe" style="background:${c.h}"></div>
+<div class="park-btn" onclick="event.stopPropagation();park('${t.id}')" title="Mettre en parking lot">📌</div>
+${t.votes.length>0?`<div class="vcnt">${t.votes.length}</div>`:''}
+<span class="ccat ${c.c}">${c.l}</span>
+<div class="ttl">${t.title}</div>
+<div class="tdsc">${t.desc}</div>
+<div class="vrow">${t.votes.map(v=>{const m=member(v);return m?`<div class="vdot" style="background:${m.color}" title="${m.label}">${(m.label[0]||'?').toUpperCase()}</div>`:''}).join('')}</div>
+</div>`;
+}
+window.vote=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;const i=t.votes.indexOf(S.voter);if(i>=0)t.votes.splice(i,1);else t.votes.push(S.voter);persist();render();};
+window.setVoter=v=>{S.voter=v;render();};
+window.park=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=true;persist();toast('📌 Déplacé dans le Parking');render();};
+window.unpark=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=false;persist();toast('↩︎ Réactivé');render();};
+
+// ─── PHASE 2 · IMPACT × EFFORT MAP ───────────────────────────────
+function derivePrio(t){
+  if(t.mx==null||t.my==null){t.prio=null;return;}
+  const lowEffort=t.mx<50,highImpact=t.my<50;
+  t.prio=highImpact?(lowEffort?'now':'plan'):(lowEffort?'del':'drop');
+}
+function p2(){
+  const active=S.topics.filter(t=>!t.parked);
+  const unplaced=active.filter(t=>t.mx==null).sort((a,b)=>b.votes.length-a.votes.length);
+  const placed=active.filter(t=>t.mx!=null);
+  return `
+<div class="ph"><div class="ph-l"><h1>🎯 Prioriser les sujets</h1><p>Glissez chaque sujet selon son <strong>impact</strong> et l'<strong>effort</strong> nécessaire</p></div>
+<div class="ph-r"><button class="btn ghost" onclick="go(1)">← Retour</button><button class="btn prim" onclick="go(3)">Projets →</button></div></div>
+<div class="tip">👆 Cliquez un sujet à gauche pour le poser sur la carte, puis <strong>déplacez-le</strong> à la souris pour ajuster impact × effort</div>
+<div class="prio-wrap">
+  <div>
+    <div class="sec-lbl">À placer (${unplaced.length})</div>
+    <div class="plist">
+      ${unplaced.length===0?`<div class="empty"><div class="ei">🎉</div><p>Tous les sujets<br>sont placés !</p></div>`:
+      unplaced.map(t=>`<div class="pitem" onclick="placeOnPlane('${t.id}')">
+        ${t.votes.length>0?`<span style="color:var(--orange);font-size:10px;font-weight:700">▲${t.votes.length} </span>`:''}${t.title}
+        <span class="ccat ${cat(t).c}" style="font-size:9px;padding:2px 5px;display:block;margin-top:4px;width:fit-content">${cat(t).l}</span>
+      </div>`).join('')}
+    </div>
+    ${placed.length?`<div class="sec-lbl" style="margin-top:14px">Placés (${placed.length})</div>
+    ${placed.map(t=>`<div class="pitem done" onclick="unplace('${t.id}')">${t.title} <span style="font-size:11px;color:var(--muted)">retirer ✕</span></div>`).join('')}`:''}
+  </div>
+  <div class="plane-box">
+    <div class="plane-title">Prioriser sujets</div>
+    <div class="plane" id="plane">
+      <div class="qz qz-tl">🔥 Quick wins<span>Impact fort · Effort faible</span></div>
+      <div class="qz qz-tr">📅 Grands projets<span>Impact fort · Effort élevé</span></div>
+      <div class="qz qz-bl">🤝 À déléguer<span>Impact faible · Effort faible</span></div>
+      <div class="qz qz-br">📦 À éviter<span>Impact faible · Effort élevé</span></div>
+      <div class="axis-v"></div><div class="axis-h"></div>
+      <div class="ax-lbl al-top">Fort impact ↑</div>
+      <div class="ax-lbl al-bot">↓ Faible impact</div>
+      <div class="ax-lbl al-left">← Faible effort</div>
+      <div class="ax-lbl al-right">Fort effort →</div>
+      ${placed.map(t=>`<div class="dot" id="dot-${t.id}" style="left:${t.mx}%;top:${t.my}%;border-color:${cat(t).h}" onpointerdown="startDotDrag(event,'${t.id}')" title="${t.title} — double-clic pour retirer" ondblclick="unplace('${t.id}')">
+        <span class="ddot" style="background:${cat(t).h}"></span><span class="dtx">${t.title.length>22?t.title.slice(0,22)+'…':t.title}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>`;
+}
+window.placeOnPlane=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.mx=50;t.my=42;derivePrio(t);persist();render();};
+window.unplace=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.mx=null;t.my=null;t.prio=null;persist();render();};
+let _drag=null;
+window.startDotDrag=(e,tid)=>{
+  e.preventDefault();
+  const plane=document.getElementById('plane');if(!plane)return;
+  const rect=plane.getBoundingClientRect();const dot=document.getElementById('dot-'+tid);
+  const onMove=ev=>{
+    let mx=(ev.clientX-rect.left)/rect.width*100,my=(ev.clientY-rect.top)/rect.height*100;
+    mx=Math.max(5,Math.min(95,mx));my=Math.max(5,Math.min(95,my));
+    if(dot){dot.style.left=mx+'%';dot.style.top=my+'%';dot.style.borderColor=cat(S.topics.find(x=>x.id===tid)).h;}
+    _drag={tid,mx,my};
+  };
+  const onUp=()=>{
+    document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);
+    if(_drag&&_drag.tid===tid){const t=S.topics.find(x=>x.id===tid);if(t){t.mx=_drag.mx;t.my=_drag.my;derivePrio(t);persist();render();}}
+    _drag=null;
+  };
+  document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
+};
+
+// ─── PHASE 3 · PROJECTS ──────────────────────────────────────────
+function p3(){
+  const priorTops=S.topics.filter(t=>t.prio&&!t.parked).sort((a,b)=>{const o={now:0,plan:1,del:2,drop:3};return(o[a.prio]||0)-(o[b.prio]||0);});
+  return `
+<div class="ph"><div class="ph-l"><h1>📁 Définition des projets</h1><p>Objectif SMART, responsable et calendrier pour chaque projet</p></div>
+<div class="ph-r"><button class="btn ghost" onclick="go(2)">← Retour</button><button class="btn prim" onclick="go(4)">Roadmap →</button></div></div>
+<div class="proj-wrap">
+  <div>
+    ${priorTops.length===0?`<div class="empty"><div class="ei">🎯</div><p>Aucun sujet priorisé.<br>Retournez à l'étape 2.</p></div>`:
+    priorTops.map(t=>{
+      const prj=S.projects.find(p=>p.tid===t.id);
+      const q=QUADS.find(x=>x.id===t.prio);
+      return `<div class="prj-item ${S.actP===t.id?'on':''}" onclick="openPF('${t.id}')">
+        <div class="prj-dot" style="background:${cat(t).h}18">${q?q.i:'📌'}</div>
+        <div style="flex:1;min-width:0">
+          <div class="prj-nm">${t.title}</div>
+          <div class="prj-mt">${q?q.l:''} · ${cat(t).l}</div>
+          ${prj?`<div style="font-size:10px;color:#16A34A;margin-top:2px">✓ Projet créé · ${prj.start} → ${prj.end}</div>`:`<div style="font-size:10px;color:var(--muted);margin-top:2px">Cliquer pour définir →</div>`}
+        </div>
+        ${prj?`<span style="color:#22C55E;font-size:16px;margin-left:auto;flex-shrink:0">✓</span>`:''}
+      </div>`;
+    }).join('')}
+    ${S.topics.filter(t=>!t.prio&&!t.parked).length>0?`<div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center">${S.topics.filter(t=>!t.prio&&!t.parked).length} sujet(s) non priorisés</div>`:''}
+  </div>
+  <div id="pfc">
+    ${S.actP?pForm():`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div class="ei">👈</div><p>Sélectionnez un sujet<br>pour créer le projet</p>
+    </div>`}
+  </div>
+</div>`;
+}
+function pForm(){
+  const tid=S.actP;const topic=S.topics.find(t=>t.id===tid);const ep=S.ep||{};
+  const isEdit=S.projects.some(p=>p.tid===tid);const ci=S.projects.length%PC.length;
+  return `<div class="pform">
+<div class="pform-ttl">${isEdit?'✏️ Modifier le projet':'+ Créer le projet'}</div>
+<div class="field"><label>Nom du projet</label><input id="fn" type="text" value="${ep.name||(topic?topic.title:'')}" placeholder="Nom du projet"></div>
+<div class="field">
+  <label>Objectif SMART</label>
+  <button class="btn ai-btn" onclick="genObj('${tid}')" id="aib">✨ Générer avec Claude AI</button>
+  <div id="ai-out2"></div>
+  <textarea id="fo" rows="3" placeholder="Objectif mesurable avec KPI et échéance…">${ep.obj||''}</textarea>
+</div>
+<div class="field"><label>Responsable(s)</label>
+  <div class="owners-row">${S.team.map(m=>{const sel=(ep.owners||[]).includes(m.id);return`<span class="ochip" onclick="togOwner('${m.id}')" style="${sel?`border-color:${m.color};background:${m.color}18;color:${m.color}`:`border-color:${m.color}30;color:${m.color}`}">${m.label}</span>`;}).join('')}
+  <span class="add-mini" onclick="openTeam()">+ membre</span></div>
+</div>
+<div class="date-row">
+  <div class="field"><label>Début</label><input id="fs" type="month" value="${ep.start||'2026-07'}"></div>
+  <div class="field"><label>Fin</label><input id="fe" type="month" value="${ep.end||'2026-12'}"></div>
+</div>
+<div class="field"><label>Statut</label>
+  <select id="fst">
+    <option value="todo" ${(ep.status||'todo')==='todo'?'selected':''}>📋 À lancer</option>
+    <option value="wip" ${ep.status==='wip'?'selected':''}>🔄 En cours</option>
+    <option value="done" ${ep.status==='done'?'selected':''}>✅ Terminé</option>
+  </select>
+</div>
+<div class="field"><label>Couleur</label>
+  <div class="color-row">${PC.map(c=>`<div class="csw" onclick="setColor('${c}')" style="background:${c};border:3px solid ${(ep.color||PC[ci])===c?'#0F172A':'transparent'}"></div>`).join('')}</div>
+</div>
+<div class="field"><label>Notes / Périmètre</label><textarea id="fnotes" rows="2" placeholder="Contexte, contraintes, périmètre d'intervention…">${ep.notes||''}</textarea></div>
+<button class="btn save-btn" onclick="saveProj('${tid}')">💾 ${isEdit?'Mettre à jour':'Valider le projet'}</button>
+</div>`;
+}
+window.openPF=tid=>{
+  S.actP=tid;
+  const ex=S.projects.find(p=>p.tid===tid);
+  S.ep=ex?{...ex}:{owners:[],color:PC[S.projects.length%PC.length]};
+  render();
+};
+window.togOwner=oid=>{capForm();if(!S.ep)return;if(!S.ep.owners)S.ep.owners=[];const i=S.ep.owners.indexOf(oid);if(i>=0)S.ep.owners.splice(i,1);else S.ep.owners.push(oid);document.getElementById('pfc').innerHTML=pForm();};
+window.setColor=c=>{capForm();if(S.ep)S.ep.color=c;const el=document.getElementById('pfc');if(el)el.innerHTML=pForm();};
+function capForm(){
+  if(!S.ep)return;
+  const g=id=>{const el=document.getElementById(id);return el?el.value:null;};
+  const n=g('fn'),o=g('fo'),s=g('fs'),e=g('fe'),st=g('fst'),nt=g('fnotes');
+  if(n!=null)S.ep.name=n;if(o!=null)S.ep.obj=o;if(s!=null)S.ep.start=s;
+  if(e!=null)S.ep.end=e;if(st!=null)S.ep.status=st;if(nt!=null)S.ep.notes=nt;
+}
+window.genObj=async tid=>{
+  capForm();
+  const topic=S.topics.find(t=>t.id===tid);if(!topic)return;
+  const btn=document.getElementById('aib');const out=document.getElementById('ai-out2');
+  if(!btn||!out)return;
+  btn.disabled=true;btn.textContent='⏳ Génération en cours…';out.innerHTML='';
+  try{
+    const q=QUADS.find(x=>x.id===topic.prio);
+    const prompt=`Tu es consultant senior en stratégie digitale pour Anfama Consulting, une agence française de conseil digital et création de sites internet basée à Nantes.
+Génère un objectif SMART (Spécifique, Mesurable, Atteignable, Réaliste, Temporel) pour ce projet :
+
+Sujet : ${topic.title}
+Description : ${topic.desc}
+Priorité : ${q?q.l:'Non définie'}
+Catégorie : ${cat(topic).l}
+
+Rédige 2-3 phrases max avec un KPI mesurable et une échéance précise. Commence directement par l'objectif.`;
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const text=data.content&&data.content[0]?data.content[0].text:'Erreur de génération';
+    out.innerHTML=`<div class="ai-out-box">✨ ${text}</div>`;
+    const ta=document.getElementById('fo');if(ta){ta.value=text;if(S.ep)S.ep.obj=text;}
+  }catch(e){out.innerHTML=`<div class="ai-out-box" style="border-color:#FCA5A5;background:#FEF2F2;color:#991B1B">Erreur : ${e.message}</div>`;}
+  btn.disabled=false;btn.innerHTML='✨ Générer avec Claude AI';
+};
+window.saveProj=tid=>{
+  capForm();const ep=S.ep;if(!ep)return;
+  const topic=S.topics.find(t=>t.id===tid);
+  const ex=S.projects.find(p=>p.tid===tid);
+  const prj={tid,name:ep.name||(topic?topic.title:''),obj:ep.obj||'',owners:ep.owners||[],start:ep.start||'',end:ep.end||'',status:ep.status||'todo',color:ep.color||PC[0],notes:ep.notes||'',tasks:ex?ex.tasks||[]:[]};
+  const i=S.projects.findIndex(p=>p.tid===tid);
+  if(i>=0)S.projects[i]=prj;else S.projects.push(prj);
+  S.ep=null;S.actP=null;persist();toast('✅ Projet enregistré !');render();
+};
+
+// ─── PHASE 4 · ROADMAP / GANTT ───────────────────────────────────
+function p4(){
+  const prjs=S.projects.filter(p=>p.start&&p.end);
+  const now=new Date();
+  const nowKey=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const nowI=mIdx(nowKey);
+  const unfinished=S.topics.filter(t=>t.prio&&!t.parked&&!S.projects.find(p=>p.tid===t.id));
+  return `
+<div class="ph"><div class="ph-l"><h1>🗺️ Roadmap Anfama 2026–2027</h1><p>${prjs.length} projet(s) · cliquez une barre pour ouvrir la fiche · glissez-la pour changer les dates</p></div>
+<div class="ph-r"><button class="btn ghost" onclick="go(3)">← Retour</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
+<div class="stats">
+  <div class="stat"><div class="n">${S.projects.length}</div><div class="l">Projets définis</div></div>
+  <div class="stat"><div class="n">${S.projects.filter(p=>p.status==='wip').length}</div><div class="l">En cours</div></div>
+  <div class="stat"><div class="n">${[...new Set(S.projects.flatMap(p=>p.owners||[]))].length}</div><div class="l">Membres impliqués</div></div>
+  <div class="stat"><div class="n">${S.topics.filter(t=>t.prio==='now'&&!t.parked).length}</div><div class="l">Quick wins</div></div>
+</div>
+<div class="leg-row">${Object.entries(CATS).map(([k,v])=>`<div class="leg"><div class="leg-sq" style="background:${v.h}"></div>${v.l}</div>`).join('')}</div>
+${prjs.length===0?`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px"><div class="ei">📅</div><p>Aucun projet avec des dates définies.<br>Retournez à l'étape 3 pour compléter vos projets.</p></div>`:`
+<div class="gantt-outer">
+  <div class="gantt-hdr">
+    <div class="gc-lbl">PROJET</div>
+    <div class="gc-months">${MONTHS.map((m,i)=>`<div class="gc-m${i===nowI?' now':''}">${m.l}</div>`).join('')}</div>
+  </div>
+  ${prjs.map(p=>{
+    const si=mIdx(p.start),ei=mIdx(p.end);
+    const owners=(p.owners||[]).map(oid=>member(oid)).filter(Boolean);
+    const lp=Math.max(0,si)*100/NM,wp=Math.max(1,(Math.min(ei,NM-1)-Math.max(si,0)+1))*100/NM;
+    return `<div class="gr">
+      <div class="gr-l">
+        <div class="cstrip" style="background:${p.color}"></div>
+        <div>
+          <div class="gr-nm">${p.name.length>25?p.name.slice(0,25)+'…':p.name}</div>
+          <div class="gr-ow">${owners.map(o=>`<span class="oa" style="background:${o.color}" title="${o.label}">${(o.label[0]||'?').toUpperCase()}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="gr-t">
+        ${MONTHS.map((m,i)=>`<div class="gcol${i===nowI?' now':''}" style="left:${i*100/NM}%;width:${100/NM}%"></div>`).join('')}
+        ${si>=0&&ei>=0?`<div class="gbar" id="bar-${p.tid}" style="left:${lp}%;width:${wp}%;background:${p.color}" title="${p.name}\n${p.start} → ${p.end}\nGlisser = déplacer · bords = redimensionner · clic = fiche" onpointerdown="startBarDrag(event,'${p.tid}','move')">
+          <div class="gh gh-l" onpointerdown="startBarDrag(event,'${p.tid}','l')"></div>
+          <span class="gbar-lab">${p.name.length>17?p.name.slice(0,17)+'…':p.name}</span>
+          <div class="gh gh-r" onpointerdown="startBarDrag(event,'${p.tid}','r')"></div>
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('')}
+</div>`}
+${unfinished.length>0?`<div class="warn">⚠️ <strong>${unfinished.length} sujet(s) priorisé(s) sans projet défini :</strong> ${unfinished.map(t=>`<em>${t.title}</em>`).join(' · ')}
+<button onclick="go(3)" style="margin-left:10px;padding:4px 10px;background:var(--orange);color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">Compléter →</button></div>`:''}`;
+}
+window.startBarDrag=(e,tid,mode)=>{
+  e.preventDefault();e.stopPropagation();
+  const p=S.projects.find(x=>x.tid===tid);if(!p)return;
+  const bar=document.getElementById('bar-'+tid);const track=bar?bar.parentElement:null;if(!track)return;
+  const trackW=track.getBoundingClientRect().width;const monthW=trackW/NM;
+  const startX=e.clientX;const origSi=mIdx(p.start),origEi=mIdx(p.end);
+  let moved=false,newSi=origSi,newEi=origEi;
+  const onMove=ev=>{
+    const dx=ev.clientX-startX;const dm=Math.round(dx/monthW);
+    if(Math.abs(dx)>3)moved=true;
+    if(mode==='move'){const span=origEi-origSi;newSi=Math.max(0,Math.min(NM-1-span,origSi+dm));newEi=newSi+span;}
+    else if(mode==='l'){newSi=Math.max(0,Math.min(origEi,origSi+dm));newEi=origEi;}
+    else if(mode==='r'){newEi=Math.max(origSi,Math.min(NM-1,origEi+dm));newSi=origSi;}
+    bar.style.left=(newSi*100/NM)+'%';bar.style.width=((newEi-newSi+1)*100/NM)+'%';
+  };
+  const onUp=()=>{
+    document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);
+    if(moved){p.start=MONTHS[newSi].key;p.end=MONTHS[newEi].key;persist();if(S.ficheId===tid){render();}else{render();}toast('🗓️ Dates mises à jour');}
+    else{openFiche(tid);}
+  };
+  document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
+};
+window.exportRm=()=>{
+  const lines=[`ROADMAP ANFAMA — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}\n\n`];
+  lines.push(`PROJETS (${S.projects.length}) :\n`);
+  S.projects.forEach((p,i)=>{
+    const topic=S.topics.find(t=>t.id===p.tid);
+    const q=QUADS.find(x=>x.id===(topic?topic.prio:null));
+    lines.push(`${i+1}. ${p.name}`);
+    lines.push(`   Catégorie : ${cat(topic||{}).l} · Priorité : ${q?q.l:'?'}`);
+    lines.push(`   Objectif : ${p.obj||'Non défini'}`);
+    lines.push(`   Responsable(s) : ${(p.owners||[]).map(o=>{const m=member(o);return m?m.label:o;}).join(', ')||'Non défini'}`);
+    lines.push(`   Période : ${p.start||'?'} → ${p.end||'?'}`);
+    lines.push(`   Statut : ${p.status==='todo'?'À lancer':p.status==='wip'?'En cours':'Terminé'}`);
+    if(p.tasks&&p.tasks.length){lines.push(`   Tâches :`);p.tasks.forEach(tk=>lines.push(`     [${tk.done?'x':' '}] ${tk.text}${tk.who&&tk.who.length?' ('+tk.who.map(w=>{const m=member(w);return m?m.label:w;}).join(', ')+')':''}`));}
+    if(p.notes)lines.push(`   Notes : ${p.notes}`);
+    lines.push('');
+  });
+  const unf=S.topics.filter(t=>t.prio&&!t.parked&&!S.projects.find(p=>p.tid===t.id));
+  if(unf.length>0){lines.push(`\nSUJETS PRIORISÉS SANS PROJET :\n`);unf.forEach(t=>lines.push(`- ${t.title}`));}
+  if(S.parking.length||S.topics.some(t=>t.parked)){
+    lines.push(`\nPARKING LOT (idées en stand-by) :\n`);
+    S.topics.filter(t=>t.parked).forEach(t=>lines.push(`- ${t.title} : ${t.desc}`));
+    S.parking.forEach(n=>lines.push(`- ${n.text||'(vide)'}`));
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+  a.download=`roadmap-anfama-${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+  toast('📥 Export téléchargé !');
+};
+
+// ─── SIDE FICHE DRAWER ───────────────────────────────────────────
+window.openFiche=tid=>{S.ficheId=tid;render();};
+window.closeFiche=()=>{S.ficheId=null;render();};
+function ficheHTML(tid){
+  const p=S.projects.find(x=>x.tid===tid);if(!p)return'';
+  const topic=S.topics.find(t=>t.id===tid);const q=QUADS.find(x=>x.id===(topic?topic.prio:null));
+  return `<div class="drawer-bg" onclick="closeFiche()"></div>
+<div class="drawer" onclick="event.stopPropagation()">
+  <div class="dr-head">
+    <div class="dr-strip" style="background:${p.color}"></div>
+    <input class="dr-title-in" value="${(p.name||'').replace(/"/g,'&quot;')}" onchange="ficheField('${tid}','name',this.value)">
+    <button class="dr-close" onclick="closeFiche()">✕</button>
+  </div>
+  <div class="dr-body">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+      ${topic?`<span class="ccat ${cat(topic).c}">${cat(topic).l}</span>`:''}
+      ${q?`<span class="ccat" style="background:#F1F5F9;color:var(--navy)">${q.i} ${q.l}</span>`:''}
+    </div>
+
+    <div class="dr-sec">Statut</div>
+    <div class="status-chips">
+      <div class="schip ${p.status==='todo'?'on-todo':''}" onclick="ficheStatus('${tid}','todo')">📋 À lancer</div>
+      <div class="schip ${p.status==='wip'?'on-wip':''}" onclick="ficheStatus('${tid}','wip')">🔄 En cours</div>
+      <div class="schip ${p.status==='done'?'on-done':''}" onclick="ficheStatus('${tid}','done')">✅ Terminé</div>
+    </div>
+
+    <div class="dr-sec">Plage de dates (Gantt)</div>
+    <div class="dr-dates">
+      <input type="month" value="${p.start}" onchange="ficheDate('${tid}','start',this.value)">
+      <input type="month" value="${p.end}" onchange="ficheDate('${tid}','end',this.value)">
+    </div>
+
+    <div class="dr-sec">Qui intervient ?</div>
+    <div class="owners-row">
+      ${S.team.map(m=>{const sel=(p.owners||[]).includes(m.id);return`<span class="ochip" onclick="ficheOwner('${tid}','${m.id}')" style="${sel?`border-color:${m.color};background:${m.color}18;color:${m.color}`:`border-color:${m.color}30;color:${m.color}`}">${m.label}</span>`;}).join('')}
+      <span class="add-mini" onclick="openTeam()">+ utilisateur</span>
+    </div>
+
+    <div class="dr-sec">Objectif</div>
+    <textarea class="dr-ta" onchange="ficheField('${tid}','obj',this.value)" placeholder="Objectif du projet…">${p.obj||''}</textarea>
+
+    <div class="dr-sec">Ce qu'on doit faire</div>
+    ${(p.tasks||[]).map(tk=>`<div class="task ${tk.done?'done':''}">
+      <div class="task-top">
+        <div class="task-chk ${tk.done?'on':''}" onclick="toggleTask('${tid}','${tk.id}')">${tk.done?'✓':''}</div>
+        <div class="task-tx">${tk.text}</div>
+        <button class="task-del" onclick="delTask('${tid}','${tk.id}')">🗑</button>
+      </div>
+      <div class="task-who">${S.team.map(m=>{const on=(tk.who||[]).includes(m.id);return`<span class="wchip" onclick="taskWho('${tid}','${tk.id}','${m.id}')" title="${m.label}" style="border-color:${m.color};background:${on?m.color:'transparent'};color:${on?'#fff':m.color}">${(m.label[0]||'?').toUpperCase()}</span>`;}).join('')}</div>
+    </div>`).join('')}
+    <div class="add-task-row">
+      <input id="ftask-${tid}" type="text" placeholder="Nouvelle tâche…" onkeydown="if(event.key==='Enter')addTask('${tid}')">
+      <button onclick="addTask('${tid}')">+</button>
+    </div>
+
+    <div class="dr-sec">Notes / Périmètre</div>
+    <textarea class="dr-ta" onchange="ficheField('${tid}','notes',this.value)" placeholder="Contexte, contraintes…">${p.notes||''}</textarea>
+  </div>
+</div>`;
+}
+function fProj(tid){return S.projects.find(x=>x.tid===tid);}
+window.ficheField=(tid,k,v)=>{const p=fProj(tid);if(!p)return;p[k]=v;persist();render();};
+window.ficheStatus=(tid,st)=>{const p=fProj(tid);if(!p)return;p.status=st;persist();render();};
+window.ficheDate=(tid,k,v)=>{const p=fProj(tid);if(!p||!v)return;p[k]=v;if(mIdx(p.start)>mIdx(p.end)){if(k==='start')p.end=p.start;else p.start=p.end;}persist();render();};
+window.ficheOwner=(tid,oid)=>{const p=fProj(tid);if(!p)return;if(!p.owners)p.owners=[];const i=p.owners.indexOf(oid);if(i>=0)p.owners.splice(i,1);else p.owners.push(oid);persist();render();};
+window.addTask=tid=>{const p=fProj(tid);if(!p)return;const inp=document.getElementById('ftask-'+tid);const v=inp?inp.value.trim():'';if(!v)return;if(!p.tasks)p.tasks=[];p.tasks.push({id:'tk'+Date.now(),text:v,done:false,who:[]});persist();render();};
+window.toggleTask=(tid,kid)=>{const p=fProj(tid);if(!p)return;const tk=(p.tasks||[]).find(x=>x.id===kid);if(tk)tk.done=!tk.done;persist();render();};
+window.delTask=(tid,kid)=>{const p=fProj(tid);if(!p)return;p.tasks=(p.tasks||[]).filter(x=>x.id!==kid);persist();render();};
+window.taskWho=(tid,kid,oid)=>{const p=fProj(tid);if(!p)return;const tk=(p.tasks||[]).find(x=>x.id===kid);if(!tk)return;if(!tk.who)tk.who=[];const i=tk.who.indexOf(oid);if(i>=0)tk.who.splice(i,1);else tk.who.push(oid);persist();render();};
+
+// ─── PHASE 5 · PARKING LOT ───────────────────────────────────────
+function p5(){
+  const parkedTopics=S.topics.filter(t=>t.parked);
+  const notes=S.parking;
+  const empty=parkedTopics.length===0&&notes.length===0;
+  let i=0;const rot=()=>{const r=[-3,2,-2,3,-1,1.5][i++%6];return `transform:rotate(${r}deg)`;};
+  return `
+<div class="ph"><div class="ph-l"><h1>📌 Parking Lot</h1><p>Idées en stand-by · à reprendre plus tard. Notez tout ce qui mérite d'être gardé sous le coude.</p></div>
+<div class="ph-r"><button class="btn prim" onclick="addParkNote()">+ Ajouter un post-it</button></div></div>
+<div class="tip">📝 Cliquez dans un post-it pour écrire · 🎨 change la couleur · ↩︎ réactive un sujet vers le brainstorming</div>
+<div class="park-board">
+  ${empty?`<div class="park-empty">📌 Aucune idée en parking.<br>Ajoutez un post-it ou mettez un sujet en stand-by depuis le Brainstorming (icône 📌 sur chaque carte).</div>`:''}
+  ${parkedTopics.map(t=>`<div class="note" style="background:${cat(t).h}26;${rot()}">
+    <span class="note-cat" style="color:${cat(t).h}">${cat(t).l}</span>
+    <div class="note-title">${t.title}</div>
+    <div style="flex:1;font-size:12px;line-height:1.45;color:#374151">${t.desc||''}</div>
+    <div class="note-foot">
+      <span class="note-auth">💡 Sujet</span>
+      <div class="note-acts"><button onclick="unpark('${t.id}')" title="Réactiver vers le brainstorming">↩︎</button></div>
+    </div>
+  </div>`).join('')}
+  ${notes.map(n=>{const m=member(n.owner);return `<div class="note" style="background:${n.color};${rot()}">
+    <textarea class="note-tx" placeholder="Écrire l'idée…" onchange="parkText('${n.id}',this.value)">${n.text||''}</textarea>
+    <div class="note-foot">
+      <span class="note-auth">${m?`<span class="vdot" style="width:16px;height:16px;background:${m.color}">${(m.label[0]||'?').toUpperCase()}</span> ${m.label}`:'Anonyme'}</span>
+      <div class="note-acts">
+        <button onclick="parkColor('${n.id}')" title="Changer la couleur">🎨</button>
+        <button onclick="delPark('${n.id}')" title="Supprimer">🗑</button>
+      </div>
+    </div>
+  </div>`;}).join('')}
+  <div class="add-note" onclick="addParkNote()"><span style="font-size:30px">+</span>Nouveau post-it</div>
+</div>`;
+}
+window.addParkNote=()=>{S.parking.push({id:'pk'+Date.now(),text:'',color:NOTE_COLORS[S.parking.length%NOTE_COLORS.length],owner:S.voter});persist();render();};
+window.parkText=(id,v)=>{const n=S.parking.find(x=>x.id===id);if(n)n.text=v;persist();};
+window.parkColor=id=>{const n=S.parking.find(x=>x.id===id);if(!n)return;const i=NOTE_COLORS.indexOf(n.color);n.color=NOTE_COLORS[(i+1)%NOTE_COLORS.length];persist();render();};
+window.delPark=id=>{S.parking=S.parking.filter(x=>x.id!==id);persist();render();};
+
+// ─── TEAM MANAGEMENT MODAL ───────────────────────────────────────
+window.openTeam=()=>{S.teamDraft=JSON.parse(JSON.stringify(S.team));renderTeamModal();};
+window.closeTeam=()=>{S.teamDraft=null;const el=document.getElementById('tmdl');if(el)el.remove();};
+function renderTeamModal(){
+  let el=document.getElementById('tmdl');
+  if(!el){el=document.createElement('div');el.className='modal-bg';el.id='tmdl';el.onclick=closeTeam;document.body.appendChild(el);}
+  el.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+<h2>⚙️ Gérer l'équipe</h2>
+<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Modifiez prénom, rôle et couleur · ajoutez ou retirez des membres.</p>
+${S.teamDraft.map(m=>`<div class="tm-row">
+  <div class="tm-av" style="background:${m.color}">${(m.label[0]||'?').toUpperCase()}</div>
+  <div style="flex:1">
+    <div class="tm-fields">
+      <input value="${(m.label||'').replace(/"/g,'&quot;')}" placeholder="Prénom" oninput="tmName('${m.id}',this.value)">
+      <input value="${(m.role||'').replace(/"/g,'&quot;')}" placeholder="Rôle" oninput="tmRole('${m.id}',this.value)">
+    </div>
+    <div class="tm-colors">${PC.map(c=>`<div class="tm-csw" onclick="tmColor('${m.id}','${c}')" style="background:${c};border:2px solid ${m.color===c?'#0F172A':'transparent'}"></div>`).join('')}</div>
+  </div>
+  <button class="tm-del" onclick="tmDel('${m.id}')" title="Retirer">🗑</button>
+</div>`).join('')}
+<button class="btn ghost" style="width:100%;justify-content:center;margin-top:12px" onclick="tmAdd()">+ Ajouter un membre</button>
+<div class="modal-btns"><button class="mb-cancel" onclick="closeTeam()">Annuler</button><button class="mb-ok" onclick="tmSave()">Enregistrer</button></div>
+</div>`;
+}
+window.tmName=(id,v)=>{const m=S.teamDraft.find(x=>x.id===id);if(m)m.label=v;};
+window.tmRole=(id,v)=>{const m=S.teamDraft.find(x=>x.id===id);if(m)m.role=v;};
+window.tmColor=(id,c)=>{const m=S.teamDraft.find(x=>x.id===id);if(m)m.color=c;renderTeamModal();};
+window.tmAdd=()=>{S.teamDraft.push({id:'u'+Date.now(),label:'Nouveau',role:'Membre',color:PC[S.teamDraft.length%PC.length]});renderTeamModal();};
+window.tmDel=id=>{if(S.teamDraft.length<=1){toast('Au moins un membre requis');return;}S.teamDraft=S.teamDraft.filter(x=>x.id!==id);renderTeamModal();};
+window.tmSave=()=>{
+  const removed=S.team.map(m=>m.id).filter(i=>!S.teamDraft.map(x=>x.id).includes(i));
+  S.teamDraft.forEach(m=>{m.label=(m.label||'').trim()||'Membre';m.role=(m.role||'').trim();});
+  S.team=S.teamDraft;S.teamDraft=null;
+  if(removed.length){
+    S.topics.forEach(t=>{t.votes=t.votes.filter(v=>!removed.includes(v));});
+    S.projects.forEach(p=>{p.owners=(p.owners||[]).filter(o=>!removed.includes(o));(p.tasks||[]).forEach(tk=>{tk.who=(tk.who||[]).filter(w=>!removed.includes(w));});});
+    S.parking.forEach(n=>{if(removed.includes(n.owner))n.owner=null;});
+  }
+  if(!S.team.find(m=>m.id===S.voter))S.voter=S.team[0]?S.team[0].id:null;
+  closeTeam();persist();toast('✅ Équipe mise à jour');render();
+};
+
+// ─── ADD-TOPIC MODAL ─────────────────────────────────────────────
+window.openAddTopic=()=>{
+  const el=document.createElement('div');el.className='modal-bg';el.id='mdl';
+  el.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+<h2>+ Ajouter un sujet</h2>
+<div class="field"><label>Titre *</label><input id="mt" type="text" placeholder="Intitulé du sujet…"></div>
+<div class="field"><label>Description</label><textarea id="md" rows="2" placeholder="Brève description…"></textarea></div>
+<div class="field"><label>Catégorie</label><select id="mc">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('')}</select></div>
+<div class="modal-btns"><button class="mb-cancel" onclick="closeMdl()">Annuler</button><button class="mb-ok" onclick="addTopic()">Ajouter</button></div>
+</div>`;
+  el.onclick=closeMdl;document.body.appendChild(el);
+  document.getElementById('mt').focus();
+};
+window.closeMdl=()=>{const el=document.getElementById('mdl');if(el)el.remove();};
+window.addTopic=()=>{
+  const mt=document.getElementById('mt');const t=mt?mt.value.trim():'';if(!t)return;
+  const md=document.getElementById('md'),mc=document.getElementById('mc');
+  S.topics.push({id:'t'+Date.now(),title:t,desc:md?md.value.trim():'',cat:mc?mc.value:'process',votes:[],mx:null,my:null,prio:null,parked:false});
+  closeMdl();persist();toast('✅ Sujet ajouté !');render();
+};
+
+// ─── TOAST ──────────────────────────────────────────────────────
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
+
+// ─── INIT ───────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMdl();closeTeam();if(S.ficheId)closeFiche();}});
+loadSt().then(()=>render());
+</script>
+</body>
+</html>
