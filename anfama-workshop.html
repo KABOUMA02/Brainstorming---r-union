@@ -730,8 +730,10 @@ function ganttFilterBar(){
   const w=S.gView==='weeks';
   return `<div class="gfilter">
     <div class="gf-grp"><span class="gf-lbl">Vue</span>
-      <button class="gf-btn ${!w?'on':''}" onclick="setGView('months')">📅 Mois</button>
-      <button class="gf-btn ${w?'on':''}" onclick="setGView('weeks')">📆 Semaines</button>
+      <select class="gf-sel" onchange="setGView(this.value)">
+        <option value="months" ${!w?'selected':''}>📅 Mois</option>
+        <option value="weeks" ${w?'selected':''}>📆 Semaines</option>
+      </select>
     </div>
     ${w?`<div class="gf-grp"><span class="gf-lbl">Période</span>
       <button class="gf-nav" onclick="gShift(-1)">‹</button>
