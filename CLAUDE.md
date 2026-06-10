@@ -1,0 +1,29 @@
+# CLAUDE.md — Anfama Workshop
+
+Outil de workshop stratégique pour **Anfama Consulting** (agence digitale, Nantes).
+Application web **mono-fichier**, sans build ni dépendances.
+
+## Fichiers
+- **`anfama-workshop.html`** — l'application (HTML + CSS + JS vanilla, tout-en-un). Livrable principal.
+- `index.html` — redirige vers `anfama-workshop.html`.
+- `anfama-workshop.md` — déroulé / documentation du workshop.
+- `HANDOFF.md` — état d'avancement + journal des modifications (à tenir à jour, voir règle ci-dessous).
+- `README.md` — présentation du dépôt.
+
+## Architecture
+- Tout l'état applicatif vit dans un seul objet **`S`** (équipe, sujets, projets, parking).
+- Persistance via le wrapper **`store`** (`window.storage` + repli `localStorage`), clé **`anf_ws3`** (migration depuis `anf_ws2`).
+- 5 phases : Brainstorming → Priorisation (**carte Impact × Effort**, glisser-déposer) → Projets → Roadmap (**Gantt interactif + fiche latérale**) → Parking Lot.
+- Aucune étape de build : ouvrir le fichier directement, ou `python -m http.server 8765` puis `http://localhost:8765/anfama-workshop.html`.
+
+## Conventions
+- Langue : **français** (UI, commentaires, communication).
+- Tout reste dans un seul fichier HTML, **vanilla JS** (pas de framework).
+- Tester chaque changement dans la prévisualisation avant de conclure.
+
+## Règle de mise à jour de la documentation
+> Objectif : garder `HANDOFF.md` à jour pour la continuité.
+
+1. **À chaque mise à jour importante** (nouvelle fonctionnalité, changement de comportement notable) : **demander à l'utilisateur** s'il faut mettre à jour `HANDOFF.md`, puis le faire si oui.
+2. **Toutes les 5 modifications** : mettre à jour `HANDOFF.md` **automatiquement**, sans demander.
+3. Une « modification » = un changement appliqué au projet (fonctionnalité, correctif, ajustement). Incrémenter le **compteur** dans `HANDOFF.md` à chaque modification ; déclencher la mise à jour auto quand le total atteint un multiple de 5.
