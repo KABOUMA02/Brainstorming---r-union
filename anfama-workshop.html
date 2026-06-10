@@ -29,6 +29,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .sp-tab:hover{color:#fff;}
 .sp-tab.on{background:#fff;color:var(--navy);}
 .sp-dot{width:9px;height:9px;border-radius:50%;}
+.sp-add{font-size:16px;font-weight:700;padding:6px 12px;color:#94A3B8;}
+.sp-add:hover{color:#fff;}
 .hdr-r{display:flex;align-items:center;gap:12px;}
 #avatars{display:flex;gap:5px;align-items:center;cursor:pointer;}
 .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.25);}
@@ -388,11 +390,13 @@ function defaultTopics(){return [
     {id:'t8',title:'Stratégie commerciale & production',desc:'Définir la stratégie commerciale et son impact sur l\'organisation de la production',cat:'commercial',votes:[],mx:null,my:null,prio:null,parked:false}
   ];}
 function blankSpace(){return {team:JSON.parse(JSON.stringify(DEFAULT_TEAM)),topics:defaultTopics(),projects:[],parking:[]};}
-const BRANDS={
+const DEFAULT_META={
   consulting:{label:'Consulting',primary:'#2563EB',light:'#EFF6FF'},
   studio:{label:'Studio',primary:'#F97316',light:'#FFF7ED'}
 };
-const SPACE_ORDER=['consulting','studio'];
+// BRANDS = APP.meta (libellé/couleur par espace) · SPACE_ORDER = APP.order (ordre des onglets). Réassignés au chargement.
+let BRANDS=JSON.parse(JSON.stringify(DEFAULT_META));
+let SPACE_ORDER=['consulting','studio'];
 let APP={active:'consulting',spaces:{}};
 let S={
   phase:1, voter:null, selT:null, ficheId:null, teamDraft:null,
@@ -427,7 +431,7 @@ async function loadSt(){
     let legacy=null;
     try{const r=await store.get('anf_ws3');if(r&&r.value)legacy=JSON.parse(r.value);}catch(e){}
     if(!legacy){try{const r=await store.get('anf_ws2');if(r&&r.value){const o=JSON.parse(r.value);legacy={topics:o.topics,projects:o.projects};}}catch(e){}}
-    app={active:'consulting',spaces:{}};SPACE_ORDER.forEach(k=>app.spaces[k]=blankSpace());
+    app={active:'consulting',order:['consulting','studio'],meta:JSON.parse(JSON.stringify(DEFAULT_META)),spaces:{consulting:blankSpace(),studio:blankSpace()}};
     if(legacy){const c=app.spaces.consulting;
       if(legacy.team&&legacy.team.length)c.team=legacy.team;
       if(legacy.topics&&legacy.topics.length)c.topics=legacy.topics;
@@ -435,16 +439,22 @@ async function loadSt(){
       if(legacy.parking)c.parking=legacy.parking;}
   }
   if(!app.spaces)app.spaces={};
-  SPACE_ORDER.forEach(k=>{if(!app.spaces[k])app.spaces[k]=blankSpace();});
-  if(!SPACE_ORDER.includes(app.active))app.active='consulting';
-  SPACE_ORDER.forEach(k=>{const sp=app.spaces[k];
+  if(!app.meta)app.meta=JSON.parse(JSON.stringify(DEFAULT_META));
+  if(!app.order)app.order=Object.keys(app.spaces);
+  app.order=app.order.filter(k=>k!=='groupe');           // l'ancien espace Groupe est retiré
+  ['consulting','studio'].forEach(k=>{if(!app.order.includes(k))app.order.unshift(k);});
+  app.order.forEach(k=>{
+    if(!app.meta[k])app.meta[k]=DEFAULT_META[k]?{...DEFAULT_META[k]}:{label:k,primary:'#2563EB',light:'#EFF6FF'};
+    if(!app.spaces[k])app.spaces[k]=blankSpace();
+    const sp=app.spaces[k];
     if(!sp.team||!sp.team.length)sp.team=JSON.parse(JSON.stringify(DEFAULT_TEAM));
     if(!sp.topics)sp.topics=[];if(!sp.projects)sp.projects=[];if(!sp.parking)sp.parking=[];
     sp.topics.forEach(t=>{if(t.parked===undefined)t.parked=false;
       if(t.prio&&(t.mx==null||t.my==null)){const pos={now:[28,28],plan:[72,28],del:[28,72],drop:[72,72]}[t.prio]||[50,50];t.mx=pos[0];t.my=pos[1];}});
     sp.projects.forEach(p=>{if(!p.tasks)p.tasks=[];});
   });
-  APP=app;activate(app.active);
+  if(!app.order.includes(app.active))app.active=app.order[0]||'consulting';
+  APP=app;BRANDS=APP.meta;SPACE_ORDER=APP.order;activate(app.active);
 }
 
 // ─── RENDER ──────────────────────────────────────────────────────
@@ -465,8 +475,8 @@ function render(){
   ];
   document.getElementById('tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${S.phase===i+1?'on':''}" onclick="go(${i+1})">${t.ic} ${t.l}<span class="num">${counts[i]}</span></button>`).join('');
   document.getElementById('avatars').innerHTML=S.team.map(m=>`<span class="av" style="background:${m.color}" title="${m.label} · ${m.role}">${(m.label[0]||'?').toUpperCase()}</span>`).join('');
-  const so=document.getElementById('spaces');if(so)so.innerHTML=SPACE_ORDER.map(k=>`<button class="sp-tab ${APP.active===k?'on':''}" onclick="switchSpace('${k}')"><span class="sp-dot" style="background:${BRANDS[k].primary}"></span>${BRANDS[k].label}</button>`).join('');
-  const hs=document.querySelector('.hdr-sub');if(hs)hs.innerHTML=`Anfama <strong style="color:#fff">${BRANDS[APP.active].label}</strong> · Workshop`;
+  const so=document.getElementById('spaces');if(so)so.innerHTML=SPACE_ORDER.map(k=>`<button class="sp-tab ${APP.active===k?'on':''}" onclick="switchSpace('${k}')"><span class="sp-dot" style="background:${(BRANDS[k]||{}).primary||'#94A3B8'}"></span>${(BRANDS[k]||{}).label||k}</button>`).join('')+`<button class="sp-tab sp-add" onclick="openAddSpace()" title="Ajouter un espace">＋</button>`;
+  const hs=document.querySelector('.hdr-sub');if(hs){const lbl=(BRANDS[APP.active]||{}).label||'';hs.innerHTML=(/^anfama/i.test(lbl)?'':'Anfama ')+`<strong style="color:#fff">${lbl}</strong> · Workshop`;}
   const app=document.getElementById('app');
   if(S.phase===1)app.innerHTML=p1();
   else if(S.phase===2)app.innerHTML=p2();
@@ -1023,6 +1033,35 @@ window.tmSave=()=>{
   closeTeam();persist();toast('✅ Équipe mise à jour');render();
 };
 
+// ─── AJOUTER UN ESPACE ───────────────────────────────────────────
+let newSpaceColor='#0EA5E9';
+function spColorRow(){return PC.map(c=>`<div class="csw" onclick="pickSpaceColor('${c}')" style="background:${c};border:3px solid ${newSpaceColor===c?'#0F172A':'transparent'}"></div>`).join('');}
+window.openAddSpace=()=>{
+  newSpaceColor=PC.find(c=>!Object.values(BRANDS).some(b=>b.primary===c))||PC[0];
+  const el=document.createElement('div');el.className='modal-bg';el.id='spmdl';
+  el.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+<h2>＋ Nouvel espace</h2>
+<div class="field"><label>Nom de l'espace</label><input id="spname" type="text" placeholder="Ex : Immo, Tech, Web…"></div>
+<div class="field"><label>Couleur</label><div class="color-row" id="spcolors">${spColorRow()}</div></div>
+<div class="modal-btns"><button class="mb-cancel" onclick="closeSpMdl()">Annuler</button><button class="mb-ok" onclick="createSpace()">Créer l'espace</button></div>
+</div>`;
+  el.onclick=closeSpMdl;document.body.appendChild(el);
+  const i=document.getElementById('spname');if(i)i.focus();
+};
+window.pickSpaceColor=c=>{newSpaceColor=c;const box=document.getElementById('spcolors');if(box)box.innerHTML=spColorRow();};
+window.closeSpMdl=()=>{const e=document.getElementById('spmdl');if(e)e.remove();};
+window.createSpace=()=>{
+  const i=document.getElementById('spname');const nm=i?i.value.trim():'';if(!nm)return;
+  const key='sp'+Date.now();
+  APP.meta[key]={label:nm,primary:newSpaceColor,light:newSpaceColor+'1A'};
+  APP.spaces[key]=blankSpace();
+  APP.order.push(key);
+  BRANDS=APP.meta;SPACE_ORDER=APP.order;
+  closeSpMdl();
+  APP.active=key;activate(key);S.phase=1;S.catFilter=null;S.ficheId=null;S.selT=null;S.actP=null;S.ep=null;
+  persist();render();toast('✅ Espace « '+nm+' » créé');
+};
+
 // ─── ADD-TOPIC MODAL ─────────────────────────────────────────────
 window.openAddTopic=()=>{
   const el=document.createElement('div');el.className='modal-bg';el.id='mdl';
@@ -1048,7 +1087,7 @@ window.addTopic=()=>{
 function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
 
 // ─── INIT ───────────────────────────────────────────────────────
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMdl();closeTeam();closePeople();if(S.ficheId)closeFiche();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMdl();closeTeam();closeSpMdl();closePeople();if(S.ficheId)closeFiche();}});
 loadSt().then(()=>render());
 </script>
 </body>

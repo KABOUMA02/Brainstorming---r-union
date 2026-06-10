@@ -11,7 +11,7 @@ Application web **mono-fichier**, sans build ni dépendances.
 - `README.md` — présentation du dépôt.
 
 ## Architecture
-- **2 espaces** isolés (marques) : **Anfama Consulting** (bleu), **Anfama Studio** (orange). Définis par `BRANDS` + `SPACE_ORDER`. Bascule via `#spaces` en en-tête (`switchSpace`). Chaque espace = `{team, topics, projects, parking}` propre, dans `APP.spaces[<clé>]`. *(L'espace « Groupe » a été retiré.)*
+- **Espaces** isolés (marques), 2 par défaut : **Anfama Consulting** (bleu), **Anfama Studio** (orange). L'utilisateur peut en **créer d'autres** via le bouton « ＋ » (`openAddSpace`/`createSpace`, nom + couleur). Ordre dans `APP.order`, libellés/couleurs dans `APP.meta` (exposés via les globales `SPACE_ORDER` / `BRANDS`). Bascule via `#spaces` (`switchSpace`). Données de chaque espace dans `APP.spaces[<clé>]` = `{team, topics, projects, parking}`. *(L'ancien espace « Groupe » a été retiré.)*
 - L'objet **`S`** porte l'UI (dont `catFilter`, état du Gantt) + des références vers l'espace actif (`S.team/topics/projects/parking` → `APP.spaces[APP.active]`). `persist()` resynchronise `S` → espace actif avant sauvegarde.
 - **Thème de marque** par espace via `applyTheme` (réécrit `--orange` / `--orange-lt`).
 - **Filtre par type** global (`S.catFilter`, `catFilterBar`/`matchCat`) disponible sur toutes les phases : Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio.

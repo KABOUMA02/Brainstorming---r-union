@@ -14,8 +14,7 @@
 - Dépôt git poussé sur GitHub (branche `main`).
 
 ## À clarifier
-- 3e espace : l'utilisateur a évoqué « rajouter aussi un espace » (nom non précisé) → en attente.
-- Logos officiels (`logo-consulting.png`, `logo-studio.png`) à déposer dans le dossier pour remplacer le mark SVG.
+- Logos officiels (`logo-consulting.png`, `logo-studio.png`) à déposer dans le dossier pour remplacer le mark SVG (l'utilisateur n'a pas encore fourni les fichiers).
 
 ## En attente / à faire
 - **Push GitHub** vers `https://github.com/Anfamacontact/Brainstorming-.git`.
@@ -43,8 +42,9 @@
 | 17 | 2026-06-10 | Renommage : Priorisation → Matrice Impact/Effort · Parking → Parking Lot |
 | 18 | 2026-06-10 | Gantt : ajout de la vue 3 mois (1/2/3 mois) |
 | 19 | 2026-06-10 | Espaces réduits à 2 (Consulting + Studio), retrait de Groupe |
+| 20 | 2026-06-10 | Espaces dynamiques : bouton « ＋ » pour créer un espace (nom + couleur) |
 
 ## Compteur de modifications
-- **Total : 19**
-- Dernière mise à jour automatique du handoff : modification n°19
-- Prochaine mise à jour automatique : modification n°20
+- **Total : 20**
+- Dernière mise à jour automatique du handoff : modification n°20
+- Prochaine mise à jour automatique : modification n°25
