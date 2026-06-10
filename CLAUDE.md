@@ -11,9 +11,11 @@ Application web **mono-fichier**, sans build ni dépendances.
 - `README.md` — présentation du dépôt.
 
 ## Architecture
-- Tout l'état applicatif vit dans un seul objet **`S`** (équipe, sujets, projets, parking).
-- Persistance via le wrapper **`store`** (`window.storage` + repli `localStorage`), clé **`anf_ws3`** (migration depuis `anf_ws2`).
-- 5 phases : Brainstorming → Priorisation (**carte Impact × Effort**, glisser-déposer) → Projets → Roadmap (**Gantt interactif + fiche latérale**) → Parking Lot.
+- **3 espaces** isolés (marques) : **Anfama Groupe**, **Anfama Consulting**, **Anfama Studio**. Bascule via `#spaces` en en-tête (`switchSpace`). Chaque espace = `{team, topics, projects, parking}` propre, dans `APP.spaces[<clé>]`.
+- L'objet **`S`** porte l'UI + des références vers l'espace actif (`S.team/topics/projects/parking` pointent vers `APP.spaces[APP.active]`). `persist()` resynchronise `S` → espace actif avant sauvegarde.
+- **Thème de marque** par espace via `BRANDS` (couleurs `--orange` / `--orange-lt` réécrites par `applyTheme`) : Groupe = teal, Consulting = bleu, Studio = orange.
+- Persistance via le wrapper **`store`** (`window.storage` + repli `localStorage`), clé **`anf_ws4`** (migration depuis `anf_ws3` → espace Consulting, puis `anf_ws2`).
+- 5 phases : Brainstorming → Priorisation (**carte Impact × Effort**, glisser-déposer) → Projets → Roadmap (**Gantt interactif** : vues Mois ↔ Semaines, zoom 1–2 mois, clic sur un mois pour drill ; **fiche latérale**) → Parking Lot (**tableau liège**, post-it épinglés).
 - Aucune étape de build : ouvrir le fichier directement, ou `python -m http.server 8765` puis `http://localhost:8765/anfama-workshop.html`.
 
 ## Conventions

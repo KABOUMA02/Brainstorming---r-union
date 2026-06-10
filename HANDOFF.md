@@ -7,9 +7,10 @@
 
 ## État actuel
 - Application complète et testée : `anfama-workshop.html`.
-- 5 phases fonctionnelles : Brainstorming · Priorisation (Impact × Effort) · Projets · Roadmap (Gantt interactif + fiche latérale) · Parking Lot.
-- Équipe éditable, sauvegarde automatique (navigateur).
-- Dépôt git initialisé (branche `main`).
+- **3 espaces de marque** (Anfama Groupe / Consulting / Studio) avec bascule en en-tête, données isolées et thème de couleur par marque.
+- 5 phases : Brainstorming · Priorisation (Impact × Effort) · Projets · Roadmap (Gantt interactif **vues Mois/Semaines**, zoom 1–2 mois, fiche latérale) · Parking Lot (**liège + post-it**).
+- Équipe éditable, sauvegarde automatique (navigateur, clé `anf_ws4`).
+- Dépôt git poussé sur GitHub (branche `main`).
 
 ## En attente / à faire
 - **Push GitHub** vers `https://github.com/Anfamacontact/Brainstorming-.git`.
@@ -24,8 +25,13 @@
 | 4 | 2026-06-10 | Gantt interactif + fiche latérale (statut, intervenants, tâches, dates) |
 | 5 | 2026-06-10 | Persistance localStorage + docs (README, anfama-workshop.md) |
 | 6 | 2026-06-10 | Ajout CLAUDE.md + HANDOFF.md (règle de suivi) |
+| 7 | 2026-06-10 | 3 espaces multi-marques (Groupe / Consulting / Studio), données isolées |
+| 8 | 2026-06-10 | Thème de marque par espace (bleu / orange / teal) + logo en-tête |
+| 9 | 2026-06-10 | Filtres Gantt : vue Mois ↔ Semaines, zoom 1–2 mois, clic mois = drill |
+| 10 | 2026-06-10 | Suppression du bloc de stats (brainstorming) |
+| 11 | 2026-06-10 | Parking lot : texture liège réaliste + post-it épinglés / empilés |
 
 ## Compteur de modifications
-- **Total : 6**
-- Dernière mise à jour automatique du handoff : modification n°5
-- Prochaine mise à jour automatique : modification n°10
+- **Total : 11**
+- Dernière mise à jour automatique du handoff : modification n°10
+- Prochaine mise à jour automatique : modification n°15

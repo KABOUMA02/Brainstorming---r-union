@@ -16,10 +16,19 @@ html{font-size:14px;}
 body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 
 /* HEADER */
-#hdr{background:var(--navy);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--orange);}
-.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;}
+#hdr{background:var(--navy);padding:11px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:3px solid var(--orange);flex-wrap:wrap;}
+.hdr-l{display:flex;flex-direction:column;}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#fff;display:flex;align-items:center;}
 .logo span{color:var(--orange);}
+.lmk{width:23px;height:26px;margin-right:7px;}
+.lmk rect,.lmk path{fill:var(--orange);}
 .hdr-sub{color:#94A3B8;font-size:11px;margin-top:2px;}
+/* SPACE SWITCHER */
+#spaces{display:flex;gap:5px;background:rgba(255,255,255,.07);padding:4px;border-radius:30px;}
+.sp-tab{display:flex;align-items:center;gap:6px;padding:6px 14px;border:none;background:transparent;color:#94A3B8;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;border-radius:24px;cursor:pointer;transition:all .15s;}
+.sp-tab:hover{color:#fff;}
+.sp-tab.on{background:#fff;color:var(--navy);}
+.sp-dot{width:9px;height:9px;border-radius:50%;}
 .hdr-r{display:flex;align-items:center;gap:12px;}
 #avatars{display:flex;gap:5px;align-items:center;cursor:pointer;}
 .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.25);}
@@ -179,6 +188,23 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .gh-r{right:0;border-radius:0 6px 6px 0;}
 .gh:hover{background:rgba(255,255,255,.35);}
 .gbar-lab{flex:1;overflow:hidden;text-overflow:ellipsis;pointer-events:none;padding:0 3px;}
+/* GANTT FILTERS + WEEK VIEW */
+.gfilter{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;}
+.gf-grp{display:flex;align-items:center;gap:6px;}
+.gf-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-right:2px;}
+.gf-btn{padding:6px 12px;border:2px solid var(--border);background:#fff;border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);transition:all .15s;}
+.gf-btn:hover{border-color:var(--orange);}
+.gf-btn.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+.gf-nav{width:28px;height:28px;border:2px solid var(--border);background:#fff;border-radius:7px;cursor:pointer;font-size:15px;line-height:1;color:var(--text);}
+.gf-nav:hover{border-color:var(--orange);color:var(--orange);}
+.gf-sel{padding:6px 8px;border:2px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;background:#fff;}
+.gf-sel:focus{outline:none;border-color:var(--orange);}
+.gf-hint{font-size:12px;color:var(--muted);}
+.gc-m.clk{cursor:pointer;}
+.gc-m.clk:hover{color:var(--orange);background:var(--orange-lt);}
+.gc-mo{text-align:center;padding:6px 2px;font-size:11px;font-weight:700;color:var(--text);border-left:1px solid var(--border);}
+.gc-w{text-align:center;padding:5px 1px;font-size:9px;font-weight:600;color:var(--muted);border-left:1px solid #F1F5F9;line-height:1.25;}
+.gbar.static{cursor:pointer;}
 
 /* SIDE FICHE DRAWER */
 .drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:900;animation:fade .2s ease;}
@@ -221,10 +247,13 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .add-task-row button:hover{background:var(--orange);}
 
 /* PARKING LOT */
-.park-board{background:linear-gradient(135deg,#C8A876,#B8945E);background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.018) 0 12px,rgba(255,255,255,.018) 12px 24px),linear-gradient(135deg,#CDA873,#B68C52);border:10px solid #7A5C36;border-radius:14px;box-shadow:inset 0 0 60px rgba(0,0,0,.18);padding:26px 20px;min-height:420px;display:flex;flex-wrap:wrap;gap:20px;align-content:flex-start;}
-.note{position:relative;width:200px;min-height:150px;padding:30px 16px 16px;font-family:'Inter',sans-serif;box-shadow:3px 5px 12px rgba(0,0,0,.22);display:flex;flex-direction:column;transition:transform .15s;}
-.note:hover{transform:scale(1.03) rotate(0deg)!important;z-index:5;}
-.note::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F87171,#B91C1C);box-shadow:0 2px 4px rgba(0,0,0,.4);}
+.park-board{border:14px solid #6B4F2A;border-radius:12px;box-shadow:inset 0 0 90px rgba(50,30,8,.5),0 12px 34px rgba(0,0,0,.28);background-color:#C89A5C;background-image:radial-gradient(circle at 50% 50%,rgba(105,66,28,.40) .8px,transparent 1.7px),radial-gradient(circle at 50% 50%,rgba(74,46,18,.34) .9px,transparent 1.9px),radial-gradient(circle at 50% 50%,rgba(160,118,66,.30) .6px,transparent 1.4px),radial-gradient(circle at 28% 22%,rgba(255,238,205,.14),transparent 55%);background-size:7px 7px,11px 11px,5px 5px,100% 100%;background-position:0 0,3px 5px,2px 1px,0 0;padding:34px 28px;min-height:450px;display:flex;flex-wrap:wrap;gap:32px 28px;align-content:flex-start;}
+.note{position:relative;width:202px;min-height:152px;padding:26px 16px 14px;font-family:'Inter',sans-serif;background-color:#FEF3C7;background-image:linear-gradient(135deg,rgba(255,255,255,.38),rgba(0,0,0,.05));box-shadow:2px 5px 11px rgba(0,0,0,.30);display:flex;flex-direction:column;transition:transform .16s,box-shadow .16s;}
+.note::before,.note::after{content:'';position:absolute;inset:0;background-color:inherit;background-image:linear-gradient(135deg,rgba(255,255,255,.22),rgba(0,0,0,.05));box-shadow:0 1px 5px rgba(0,0,0,.2);z-index:-1;}
+.note::before{transform:rotate(-2.6deg) translate(-4px,3px);}
+.note::after{transform:rotate(2.2deg) translate(4px,6px);}
+.note:hover{transform:scale(1.04) rotate(0deg)!important;box-shadow:3px 8px 18px rgba(0,0,0,.34);z-index:6;}
+.pin{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#FB7185,#BE123C);box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 -2px 3px rgba(0,0,0,.3);z-index:3;}
 .note-cat{font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;align-self:flex-start;padding:2px 6px;border-radius:4px;margin-bottom:7px;background:rgba(255,255,255,.5);}
 .note-title{font-weight:700;font-size:13px;line-height:1.35;margin-bottom:5px;color:#1F2937;}
 .note-tx{flex:1;font-size:12px;line-height:1.45;color:#374151;background:transparent;border:none;resize:none;font-family:'Inter',sans-serif;width:100%;}
@@ -277,10 +306,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 <body>
 
 <div id="hdr">
-  <div>
-    <div class="logo">anfama<span>.</span></div>
-    <div class="hdr-sub">🎯 Workshop Stratégique · 10 juin 2026</div>
+  <div class="hdr-l">
+    <div class="logo"><svg class="lmk" viewBox="0 0 64 74"><rect x="19" y="3" width="20" height="55" rx="10" transform="rotate(9 29 30)"/><path d="M43 40c8 0 15 6 15 15s-7 15-15 15c-9 0-16-8-13-18 2-8 7-12 13-12z"/></svg>anfama<span>.</span></div>
+    <div class="hdr-sub">Workshop Stratégique</div>
   </div>
+  <div id="spaces"></div>
   <div class="hdr-r">
     <button class="team-btn" onclick="openTeam()">⚙️ Équipe</button>
     <div id="avatars" onclick="openTeam()" title="Cliquer pour modifier l'équipe"></div>
@@ -328,10 +358,7 @@ function cat(t){return CATS[t.cat]||CATS.process;}
 function member(id){return S.team.find(m=>m.id===id);}
 
 // ─── STATE ──────────────────────────────────────────────────────
-let S={
-  phase:1, voter:'Anthony', selT:null, ficheId:null, teamDraft:null,
-  team:JSON.parse(JSON.stringify(DEFAULT_TEAM)),
-  topics:[
+function defaultTopics(){return [
     {id:'t1',title:'Marketing & Com · Consulting',desc:'Refonte site, plateforme de marque, SEO, SEA, réseaux sociaux, e-mailing automation, rédaction de contenu',cat:'marketing',votes:[],mx:null,my:null,prio:null,parked:false},
     {id:'t2',title:'Recrutement',desc:'Commercial(e) senior spécialisé digital + chef de projet (audits SEO, SEA, gestion sites, livrables)',cat:'rh',votes:[],mx:null,my:null,prio:null,parked:false},
     {id:'t3',title:'Book tarifs & prestations',desc:'Revoir tarifs, lister toutes les prestations, résoudre le suivi de facturation (perte de temps pour Anthony)',cat:'gestion',votes:[],mx:null,my:null,prio:null,parked:false},
@@ -340,8 +367,19 @@ let S={
     {id:'t6',title:'Cas clients par niche',desc:'Créer des cas clients pour chaque verticale / secteur afin de travailler par niche',cat:'commercial',votes:[],mx:null,my:null,prio:null,parked:false},
     {id:'t7',title:'Étude de marché agences',desc:'Cartographier la concurrence : agences marketing à Nantes et en France',cat:'strategie',votes:[],mx:null,my:null,prio:null,parked:false},
     {id:'t8',title:'Stratégie commerciale & production',desc:'Définir la stratégie commerciale et son impact sur l\'organisation de la production',cat:'commercial',votes:[],mx:null,my:null,prio:null,parked:false}
-  ],
-  parking:[], projects:[], actP:null, ep:null
+  ];}
+function blankSpace(){return {team:JSON.parse(JSON.stringify(DEFAULT_TEAM)),topics:defaultTopics(),projects:[],parking:[]};}
+const BRANDS={
+  groupe:{label:'Groupe',primary:'#0E7490',light:'#ECFEFF'},
+  consulting:{label:'Consulting',primary:'#2563EB',light:'#EFF6FF'},
+  studio:{label:'Studio',primary:'#F97316',light:'#FFF7ED'}
+};
+const SPACE_ORDER=['groupe','consulting','studio'];
+let APP={active:'consulting',spaces:{}};
+let S={
+  phase:1, voter:null, selT:null, ficheId:null, teamDraft:null,
+  gView:'months', gFocus:null, gSpan:1,
+  team:[], topics:[], projects:[], parking:[], actP:null, ep:null
 };
 
 // ─── PERSISTENCE (window.storage + localStorage fallback) ────────
@@ -349,29 +387,46 @@ const store={
   async set(k,v){try{if(window.storage&&window.storage.set)await window.storage.set(k,v);}catch(e){}try{localStorage.setItem(k,v);}catch(e){}},
   async get(k){try{if(window.storage&&window.storage.get){const r=await window.storage.get(k);if(r)return r;}}catch(e){}try{const v=localStorage.getItem(k);if(v!=null)return{value:v};}catch(e){}return null;}
 };
+function applyTheme(key){const b=BRANDS[key]||BRANDS.consulting;document.documentElement.style.setProperty('--orange',b.primary);document.documentElement.style.setProperty('--orange-lt',b.light);}
+function activate(key){
+  APP.active=key;const sp=APP.spaces[key];if(!sp)return;
+  S.team=sp.team;S.topics=sp.topics;S.projects=sp.projects;S.parking=sp.parking;
+  if(!S.team.find(m=>m.id===S.voter))S.voter=S.team[0]?S.team[0].id:null;
+  applyTheme(key);
+}
+window.switchSpace=key=>{if(key===APP.active)return;persist();APP.active=key;activate(key);S.phase=1;S.ficheId=null;S.selT=null;S.actP=null;S.ep=null;persist();render();};
 async function persist(){
-  try{await store.set('anf_ws3',JSON.stringify({team:S.team,topics:S.topics,projects:S.projects,parking:S.parking}));}catch(e){}
+  try{
+    const sp=APP.spaces[APP.active];
+    if(sp){sp.team=S.team;sp.topics=S.topics;sp.projects=S.projects;sp.parking=S.parking;}
+    await store.set('anf_ws4',JSON.stringify(APP));
+  }catch(e){}
 }
 async function loadSt(){
-  let d=null;
-  try{const r=await store.get('anf_ws3');if(r)d=JSON.parse(r.value);}catch(e){}
-  if(!d){try{const r=await store.get('anf_ws2');if(r){const o=JSON.parse(r.value);d={topics:o.topics,projects:o.projects};}}catch(e){}}
-  if(d){
-    if(d.team&&d.team.length)S.team=d.team;
-    if(d.topics&&d.topics.length)S.topics=d.topics;
-    if(d.projects)S.projects=d.projects;
-    if(d.parking)S.parking=d.parking;
+  let app=null;
+  try{const r=await store.get('anf_ws4');if(r&&r.value)app=JSON.parse(r.value);}catch(e){}
+  if(!app||!app.spaces){
+    let legacy=null;
+    try{const r=await store.get('anf_ws3');if(r&&r.value)legacy=JSON.parse(r.value);}catch(e){}
+    if(!legacy){try{const r=await store.get('anf_ws2');if(r&&r.value){const o=JSON.parse(r.value);legacy={topics:o.topics,projects:o.projects};}}catch(e){}}
+    app={active:'consulting',spaces:{groupe:blankSpace(),consulting:blankSpace(),studio:blankSpace()}};
+    if(legacy){const c=app.spaces.consulting;
+      if(legacy.team&&legacy.team.length)c.team=legacy.team;
+      if(legacy.topics&&legacy.topics.length)c.topics=legacy.topics;
+      if(legacy.projects)c.projects=legacy.projects;
+      if(legacy.parking)c.parking=legacy.parking;}
   }
-  // migrate old prio-only topics → give them a position on the map
-  S.topics.forEach(t=>{
-    if(t.parked===undefined)t.parked=false;
-    if(t.prio&&(t.mx==null||t.my==null)){
-      const pos={now:[28,28],plan:[72,28],del:[28,72],drop:[72,72]}[t.prio]||[50,50];
-      t.mx=pos[0];t.my=pos[1];
-    }
+  if(!app.spaces)app.spaces={};
+  SPACE_ORDER.forEach(k=>{if(!app.spaces[k])app.spaces[k]=blankSpace();});
+  if(!SPACE_ORDER.includes(app.active))app.active='consulting';
+  SPACE_ORDER.forEach(k=>{const sp=app.spaces[k];
+    if(!sp.team||!sp.team.length)sp.team=JSON.parse(JSON.stringify(DEFAULT_TEAM));
+    if(!sp.topics)sp.topics=[];if(!sp.projects)sp.projects=[];if(!sp.parking)sp.parking=[];
+    sp.topics.forEach(t=>{if(t.parked===undefined)t.parked=false;
+      if(t.prio&&(t.mx==null||t.my==null)){const pos={now:[28,28],plan:[72,28],del:[28,72],drop:[72,72]}[t.prio]||[50,50];t.mx=pos[0];t.my=pos[1];}});
+    sp.projects.forEach(p=>{if(!p.tasks)p.tasks=[];});
   });
-  S.projects.forEach(p=>{if(!p.tasks)p.tasks=[];});
-  if(!S.team.find(m=>m.id===S.voter))S.voter=S.team[0]?S.team[0].id:null;
+  APP=app;activate(app.active);
 }
 
 // ─── RENDER ──────────────────────────────────────────────────────
@@ -392,6 +447,8 @@ function render(){
   ];
   document.getElementById('tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${S.phase===i+1?'on':''}" onclick="go(${i+1})">${t.ic} ${t.l}<span class="num">${counts[i]}</span></button>`).join('');
   document.getElementById('avatars').innerHTML=S.team.map(m=>`<span class="av" style="background:${m.color}" title="${m.label} · ${m.role}">${(m.label[0]||'?').toUpperCase()}</span>`).join('');
+  const so=document.getElementById('spaces');if(so)so.innerHTML=SPACE_ORDER.map(k=>`<button class="sp-tab ${APP.active===k?'on':''}" onclick="switchSpace('${k}')"><span class="sp-dot" style="background:${BRANDS[k].primary}"></span>${BRANDS[k].label}</button>`).join('');
+  const hs=document.querySelector('.hdr-sub');if(hs)hs.innerHTML=`Anfama <strong style="color:#fff">${BRANDS[APP.active].label}</strong> · Workshop`;
   const app=document.getElementById('app');
   if(S.phase===1)app.innerHTML=p1();
   else if(S.phase===2)app.innerHTML=p2();
@@ -411,12 +468,6 @@ function p1(){
 <div class="ph-r"><button class="btn ghost" onclick="openAddTopic()">+ Ajouter un sujet</button><button class="btn prim" onclick="go(2)">Prioriser →</button></div></div>
 <div class="tip">👤 Choisissez votre nom ci-dessous, puis <strong>cliquez sur les cartes</strong> pour voter (re-cliquer pour annuler)</div>
 <div class="voters">${S.team.map(m=>`<button class="vbtn ${S.voter===m.id?'on':''}" onclick="setVoter('${m.id}')" style="${S.voter===m.id?`border-color:${m.color};background:${m.color}18`:''}"><span class="vd" style="background:${m.color}"></span>${m.label} <small style="opacity:.65">${m.role}</small><strong style="color:${m.color}">${S.topics.reduce((s,t)=>s+(t.votes.includes(m.id)?1:0),0)}</strong></button>`).join('')}</div>
-<div class="stats">
-  <div class="stat"><div class="n">${active.length}</div><div class="l">Sujets actifs</div></div>
-  <div class="stat"><div class="n">${active.reduce((s,t)=>s+t.votes.length,0)}</div><div class="l">Votes</div></div>
-  <div class="stat"><div class="n">${active.filter(t=>t.votes.length>0).length}</div><div class="l">Sujets votés</div></div>
-  <div class="stat"><div class="n">${S.team.filter(m=>S.topics.some(t=>t.votes.includes(m.id))).length}/${S.team.length}</div><div class="l">Membres</div></div>
-</div>
 <div class="tgrid">${sorted.map(tc).join('')}<div class="add-card" onclick="openAddTopic()"><span style="font-size:26px">+</span>Ajouter un sujet</div></div>`;
 }
 function tc(t){
@@ -591,7 +642,7 @@ window.genObj=async tid=>{
   btn.disabled=true;btn.textContent='⏳ Génération en cours…';out.innerHTML='';
   try{
     const q=QUADS.find(x=>x.id===topic.prio);
-    const prompt=`Tu es consultant senior en stratégie digitale pour Anfama Consulting, une agence française de conseil digital et création de sites internet basée à Nantes.
+    const prompt=`Tu es consultant senior en stratégie digitale pour Anfama ${BRANDS[APP.active].label}, une agence française de conseil digital et création de sites internet basée à Nantes.
 Génère un objectif SMART (Spécifique, Mesurable, Atteignable, Réaliste, Temporel) pour ce projet :
 
 Sujet : ${topic.title}
@@ -621,38 +672,53 @@ window.saveProj=tid=>{
 // ─── PHASE 4 · ROADMAP / GANTT ───────────────────────────────────
 function p4(){
   const prjs=S.projects.filter(p=>p.start&&p.end);
-  const now=new Date();
-  const nowKey=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  const nowI=mIdx(nowKey);
   const unfinished=S.topics.filter(t=>t.prio&&!t.parked&&!S.projects.find(p=>p.tid===t.id));
   return `
-<div class="ph"><div class="ph-l"><h1>🗺️ Roadmap Anfama 2026–2027</h1><p>${prjs.length} projet(s) · cliquez une barre pour ouvrir la fiche · glissez-la pour changer les dates</p></div>
+<div class="ph"><div class="ph-l"><h1>🗺️ Roadmap Anfama ${BRANDS[APP.active].label}</h1><p>${prjs.length} projet(s) · cliquez une barre pour la fiche · glissez-la (vue Mois) pour changer les dates</p></div>
 <div class="ph-r"><button class="btn ghost" onclick="go(3)">← Retour</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
-<div class="stats">
-  <div class="stat"><div class="n">${S.projects.length}</div><div class="l">Projets définis</div></div>
-  <div class="stat"><div class="n">${S.projects.filter(p=>p.status==='wip').length}</div><div class="l">En cours</div></div>
-  <div class="stat"><div class="n">${[...new Set(S.projects.flatMap(p=>p.owners||[]))].length}</div><div class="l">Membres impliqués</div></div>
-  <div class="stat"><div class="n">${S.topics.filter(t=>t.prio==='now'&&!t.parked).length}</div><div class="l">Quick wins</div></div>
-</div>
+${ganttFilterBar()}
 <div class="leg-row">${Object.entries(CATS).map(([k,v])=>`<div class="leg"><div class="leg-sq" style="background:${v.h}"></div>${v.l}</div>`).join('')}</div>
-${prjs.length===0?`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px"><div class="ei">📅</div><p>Aucun projet avec des dates définies.<br>Retournez à l'étape 3 pour compléter vos projets.</p></div>`:`
-<div class="gantt-outer">
+${prjs.length===0?`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px"><div class="ei">📅</div><p>Aucun projet avec des dates définies.<br>Retournez à l'étape 3 pour compléter vos projets.</p></div>`:(S.gView==='weeks'?ganttWeeks(prjs):ganttMonths(prjs))}
+${unfinished.length>0?`<div class="warn">⚠️ <strong>${unfinished.length} sujet(s) priorisé(s) sans projet défini :</strong> ${unfinished.map(t=>`<em>${t.title}</em>`).join(' · ')}
+<button onclick="go(3)" style="margin-left:10px;padding:4px 10px;background:var(--orange);color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">Compléter →</button></div>`:''}`;
+}
+function nowIdx(){const now=new Date();return mIdx(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`);}
+function ganttFilterBar(){
+  const w=S.gView==='weeks';
+  return `<div class="gfilter">
+    <div class="gf-grp"><span class="gf-lbl">Vue</span>
+      <button class="gf-btn ${!w?'on':''}" onclick="setGView('months')">📅 Mois</button>
+      <button class="gf-btn ${w?'on':''}" onclick="setGView('weeks')">📆 Semaines</button>
+    </div>
+    ${w?`<div class="gf-grp"><span class="gf-lbl">Période</span>
+      <button class="gf-nav" onclick="gShift(-1)">‹</button>
+      <select class="gf-sel" onchange="gSetFocus(this.value)">${MONTHS.map(m=>`<option value="${m.key}" ${m.key===S.gFocus?'selected':''}>${m.l}</option>`).join('')}</select>
+      <button class="gf-nav" onclick="gShift(1)">›</button>
+    </div>
+    <div class="gf-grp"><span class="gf-lbl">Afficher</span>
+      <button class="gf-btn ${S.gSpan===1?'on':''}" onclick="setSpan(1)">1 mois</button>
+      <button class="gf-btn ${S.gSpan===2?'on':''}" onclick="setSpan(2)">2 mois</button>
+    </div>`:`<div class="gf-hint">💡 Cliquez un mois dans l'en-tête pour zoomer en vue semaines</div>`}
+  </div>`;
+}
+function ganttRowLabel(p){
+  const owners=(p.owners||[]).map(oid=>member(oid)).filter(Boolean);
+  return `<div class="gr-l"><div class="cstrip" style="background:${p.color}"></div>
+    <div><div class="gr-nm">${p.name.length>25?p.name.slice(0,25)+'…':p.name}</div>
+    <div class="gr-ow">${owners.map(o=>`<span class="oa" style="background:${o.color}" title="${o.label}">${(o.label[0]||'?').toUpperCase()}</span>`).join('')}</div></div>
+  </div>`;
+}
+function ganttMonths(prjs){
+  const nowI=nowIdx();
+  return `<div class="gantt-outer">
   <div class="gantt-hdr">
     <div class="gc-lbl">PROJET</div>
-    <div class="gc-months">${MONTHS.map((m,i)=>`<div class="gc-m${i===nowI?' now':''}">${m.l}</div>`).join('')}</div>
+    <div class="gc-months">${MONTHS.map((m,i)=>`<div class="gc-m clk${i===nowI?' now':''}" onclick="drillMonth('${m.key}')" title="Zoomer sur ${m.l} (vue semaines)">${m.l}</div>`).join('')}</div>
   </div>
   ${prjs.map(p=>{
     const si=mIdx(p.start),ei=mIdx(p.end);
-    const owners=(p.owners||[]).map(oid=>member(oid)).filter(Boolean);
     const lp=Math.max(0,si)*100/NM,wp=Math.max(1,(Math.min(ei,NM-1)-Math.max(si,0)+1))*100/NM;
-    return `<div class="gr">
-      <div class="gr-l">
-        <div class="cstrip" style="background:${p.color}"></div>
-        <div>
-          <div class="gr-nm">${p.name.length>25?p.name.slice(0,25)+'…':p.name}</div>
-          <div class="gr-ow">${owners.map(o=>`<span class="oa" style="background:${o.color}" title="${o.label}">${(o.label[0]||'?').toUpperCase()}</span>`).join('')}</div>
-        </div>
-      </div>
+    return `<div class="gr">${ganttRowLabel(p)}
       <div class="gr-t">
         ${MONTHS.map((m,i)=>`<div class="gcol${i===nowI?' now':''}" style="left:${i*100/NM}%;width:${100/NM}%"></div>`).join('')}
         ${si>=0&&ei>=0?`<div class="gbar" id="bar-${p.tid}" style="left:${lp}%;width:${wp}%;background:${p.color}" title="${p.name}\n${p.start} → ${p.end}\nGlisser = déplacer · bords = redimensionner · clic = fiche" onpointerdown="startBarDrag(event,'${p.tid}','move')">
@@ -663,10 +729,39 @@ ${prjs.length===0?`<div class="empty" style="background:#fff;border:1px solid va
       </div>
     </div>`;
   }).join('')}
-</div>`}
-${unfinished.length>0?`<div class="warn">⚠️ <strong>${unfinished.length} sujet(s) priorisé(s) sans projet défini :</strong> ${unfinished.map(t=>`<em>${t.title}</em>`).join(' · ')}
-<button onclick="go(3)" style="margin-left:10px;padding:4px 10px;background:var(--orange);color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">Compléter →</button></div>`:''}`;
+</div>`;
 }
+function weeksOfMonth(y,m){const days=new Date(y,m+1,0).getDate();const ws=[];let d=1,i=1;while(d<=days){const end=Math.min(d+6,days);ws.push({i,d,end});d=end+1;i++;}return ws;}
+function ganttWeeks(prjs){
+  const startI=mIdx(S.gFocus)<0?0:mIdx(S.gFocus);
+  const months=[];for(let k=0;k<S.gSpan;k++){const i=startI+k;if(i<NM)months.push(MONTHS[i]);}
+  const cols=[];months.forEach(mo=>{weeksOfMonth(mo.y,mo.m).forEach(w=>cols.push({mkey:mo.key,...w}));});
+  const TW=cols.length||1;const minW=Math.max(760,TW*82);
+  return `<div class="gantt-outer">
+  <div class="gantt-hdr">
+    <div class="gc-lbl">PROJET</div>
+    <div class="gc-months" style="flex-direction:column;min-width:${minW}px">
+      <div style="display:flex">${months.map(mo=>{const wc=weeksOfMonth(mo.y,mo.m).length;return `<div class="gc-mo" style="flex:${wc}">${mo.l}</div>`;}).join('')}</div>
+      <div style="display:flex">${cols.map(c=>`<div class="gc-w" style="flex:1">S${c.i}<br><small>${c.d}–${c.end}</small></div>`).join('')}</div>
+    </div>
+  </div>
+  ${prjs.map(p=>{
+    const si=mIdx(p.start),ei=mIdx(p.end);
+    let first=-1,last=-1;cols.forEach((c,idx)=>{const mi=mIdx(c.mkey);if(mi>=si&&mi<=ei){if(first<0)first=idx;last=idx;}});
+    return `<div class="gr">${ganttRowLabel(p)}
+      <div class="gr-t" style="min-width:${minW}px">
+        ${cols.map((c,i)=>`<div class="gcol" style="left:${i*100/TW}%;width:${100/TW}%"></div>`).join('')}
+        ${first>=0?`<div class="gbar static" style="left:${first*100/TW}%;width:${(last-first+1)*100/TW}%;background:${p.color}" onclick="openFiche('${p.tid}')" title="${p.name}\n${p.start} → ${p.end}"><span class="gbar-lab">${p.name.length>17?p.name.slice(0,17)+'…':p.name}</span></div>`:`<div style="position:absolute;left:10px;top:15px;font-size:10px;color:var(--muted)">hors période</div>`}
+      </div>
+    </div>`;
+  }).join('')}
+</div>`;
+}
+window.setGView=v=>{S.gView=v;if(v==='weeks'&&!S.gFocus)S.gFocus=MONTHS[0].key;render();};
+window.gSetFocus=k=>{S.gFocus=k;render();};
+window.gShift=d=>{const i=mIdx(S.gFocus);const ni=Math.max(0,Math.min(NM-1,(i<0?0:i)+d));S.gFocus=MONTHS[ni].key;render();};
+window.setSpan=n=>{S.gSpan=n;render();};
+window.drillMonth=k=>{S.gView='weeks';S.gFocus=k;render();};
 window.startBarDrag=(e,tid,mode)=>{
   e.preventDefault();e.stopPropagation();
   const p=S.projects.find(x=>x.tid===tid);if(!p)return;
@@ -801,7 +896,7 @@ function p5(){
 <div class="tip">📝 Cliquez dans un post-it pour écrire · 🎨 change la couleur · ↩︎ réactive un sujet vers le brainstorming</div>
 <div class="park-board">
   ${empty?`<div class="park-empty">📌 Aucune idée en parking.<br>Ajoutez un post-it ou mettez un sujet en stand-by depuis le Brainstorming (icône 📌 sur chaque carte).</div>`:''}
-  ${parkedTopics.map(t=>`<div class="note" style="background:${cat(t).h}26;${rot()}">
+  ${parkedTopics.map(t=>`<div class="note" style="background-color:${cat(t).h}26;${rot()}"><span class="pin"></span>
     <span class="note-cat" style="color:${cat(t).h}">${cat(t).l}</span>
     <div class="note-title">${t.title}</div>
     <div style="flex:1;font-size:12px;line-height:1.45;color:#374151">${t.desc||''}</div>
@@ -810,7 +905,7 @@ function p5(){
       <div class="note-acts"><button onclick="unpark('${t.id}')" title="Réactiver vers le brainstorming">↩︎</button></div>
     </div>
   </div>`).join('')}
-  ${notes.map(n=>{const m=member(n.owner);return `<div class="note" style="background:${n.color};${rot()}">
+  ${notes.map(n=>{const m=member(n.owner);return `<div class="note" style="background-color:${n.color};${rot()}"><span class="pin"></span>
     <textarea class="note-tx" placeholder="Écrire l'idée…" onchange="parkText('${n.id}',this.value)">${n.text||''}</textarea>
     <div class="note-foot">
       <span class="note-auth">${m?`<span class="vdot" style="width:16px;height:16px;background:${m.color}">${(m.label[0]||'?').toUpperCase()}</span> ${m.label}`:'Anonyme'}</span>
