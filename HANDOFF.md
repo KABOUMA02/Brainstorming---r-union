@@ -48,8 +48,9 @@
 | 23 | 2026-06-11 | Gantt : années 2026-2030, sélecteur Année toujours visible (vue Mois et Semaines) |
 | 24 | 2026-06-11 | Gantt : vue Mois filtrée par année (12 mois affichés), drag adapté à la fenêtre visible |
 | 25 | 2026-06-11 | MAJ automatique HANDOFF (multiple de 5) |
+| 26 | 2026-06-11 | Suppression du logo « anfama. » dans l'en-tête (sous-titre agrandi) |
 
 ## Compteur de modifications
-- **Total : 25**
+- **Total : 26**
 - Dernière mise à jour automatique du handoff : modification n°25
 - Prochaine mise à jour automatique : modification n°30
