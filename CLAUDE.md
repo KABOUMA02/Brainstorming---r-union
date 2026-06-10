@@ -12,11 +12,11 @@ Application web **mono-fichier**, sans build ni dépendances.
 
 ## Architecture
 - **Espaces** isolés (marques), 2 par défaut : **Anfama Consulting** (bleu), **Anfama Studio** (orange). L'utilisateur peut en **créer d'autres** via le bouton « ＋ » (`openAddSpace`/`createSpace`, nom + couleur). Ordre dans `APP.order`, libellés/couleurs dans `APP.meta` (exposés via les globales `SPACE_ORDER` / `BRANDS`). Bascule via `#spaces` (`switchSpace`). Données de chaque espace dans `APP.spaces[<clé>]` = `{team, topics, projects, parking}`. *(L'ancien espace « Groupe » a été retiré.)*
-- L'objet **`S`** porte l'UI (dont `catFilter`, état du Gantt) + des références vers l'espace actif (`S.team/topics/projects/parking` → `APP.spaces[APP.active]`). `persist()` resynchronise `S` → espace actif avant sauvegarde.
+- L'objet **`S`** porte l'UI (dont `catFilter`, état du Gantt : `gView`/`gFocus`/`gSpan`/`gYear`, et le mode sélection : `selMode`/`selected`) + des références vers l'espace actif (`S.team/topics/projects/parking` → `APP.spaces[APP.active]`). `persist()` resynchronise `S` → espace actif avant sauvegarde.
 - **Thème de marque** par espace via `applyTheme` (réécrit `--orange` / `--orange-lt`).
 - **Filtre par type** global (`S.catFilter`, `catFilterBar`/`matchCat`) disponible sur toutes les phases : Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio.
 - Persistance via le wrapper **`store`** (`window.storage` + repli `localStorage`), clé **`anf_ws4`** (migration depuis `anf_ws3` → espace Consulting, puis `anf_ws2`).
-- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 🗑 supprimer) → **Matrice Impact/Effort** (glisser-déposer) → Projets → Roadmap (**Gantt** : vues Mois ↔ Semaines via menu déroulant, zoom 1/2/3 mois, clic sur un mois pour drill ; **fiche latérale**) → **Parking Lot** (tableau liège, post-it épinglés).
+- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, boutons 📌 puis 🗑 à droite ; **mode sélection multiple** : ☑ Sélectionner / Tout sélectionner / Supprimer N — `toggleSelMode`/`selectAll`/`delSelected`) → **Matrice Impact/Effort** (glisser-déposer) → Projets → Roadmap (**Gantt** : vues Mois ↔ Semaines via menu déroulant, **années 2026–2030** avec sélecteur Année toujours visible (`S.gYear`, `gSetYear`/`gYearShift`), vue Mois = les 12 mois de l'année choisie, zoom 1/2/3 mois en vue Semaines, clic sur un mois pour drill ; **fiche latérale**) → **Parking Lot** (tableau liège, post-it épinglés).
 - Aucune étape de build : ouvrir le fichier directement, ou `python -m http.server 8765` puis `http://localhost:8765/anfama-workshop.html`.
 
 ## Conventions

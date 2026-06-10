@@ -7,12 +7,14 @@ Un seul fichier HTML, aucune installation : ouvrez **[`anfama-workshop.html`](an
 
 | Phase | Description |
 |-------|-------------|
-| 💡 **Brainstorming** | Sujets + vote par membre, ajout libre, mise en parking |
-| 🎯 **Priorisation** | Carte **Impact × Effort** : on glisse chaque sujet (Quick wins / Grands projets / À déléguer / À éviter) |
+| 💡 **Brainstorming** | Cartes draggables, menu personnes au clic, 📌 parking, 🗑 suppression (unitaire ou **sélection multiple**) |
+| 🎯 **Matrice Impact/Effort** | On glisse chaque sujet sur la matrice (Quick wins / Grands projets / À déléguer / À éviter) |
 | 📁 **Projets** | Objectif SMART (assisté IA), responsables, dates, statut |
-| 🗺️ **Roadmap** | Gantt **interactif** — barres déplaçables/redimensionnables + **fiche latérale** (statut, intervenants, check-list de tâches) |
-| 📌 **Parking Lot** | Tableau de post-it pour les idées en stand-by |
+| 🗺️ **Roadmap** | Gantt **interactif 2026–2030** — vues Mois/Semaines, sélecteur d'année, barres déplaçables/redimensionnables + **fiche latérale** (statut, intervenants, check-list de tâches) |
+| 📌 **Parking Lot** | Tableau liège de post-it pour les idées en stand-by |
 
+- 🏷️ **Espaces de marque** isolés (Consulting, Studio, + création libre) avec thème de couleur.
+- 🔎 **Filtre par type** (Marketing, RH, Process…) sur toutes les phases.
 - 👥 **Équipe modifiable** : prénom, rôle, couleur · ajout / retrait de membres.
 - 💾 **Sauvegarde automatique** dans le navigateur.
 

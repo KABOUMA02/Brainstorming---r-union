@@ -20,8 +20,10 @@ Cliquez sur **⚙️ Équipe** (en haut à droite) pour **modifier prénom, rôl
 
 ## 💡 Phase 1 — Brainstorming
 
-8 sujets pré-chargés. Chaque membre choisit son nom puis vote en cliquant les cartes.
-Icône **📌** sur chaque carte → envoie le sujet au **Parking Lot** (stand-by).
+8 sujets pré-chargés (espace Consulting). Les cartes se **glissent** pour les réorganiser ; un **clic** sur une carte ouvre le menu d'ajout/retrait de personnes.
+Boutons sur chaque carte : **📌** envoie le sujet au **Parking Lot** (stand-by), **🗑** (à droite de l'épingle) le supprime.
+Bouton **☑ Sélectionner** : mode sélection multiple, avec **Tout sélectionner** puis **🗑 Supprimer (N)** pour effacer plusieurs cartes d'un coup.
+Un **filtre par type** (Marketing, RH, Process…) est disponible sur toutes les phases.
 
 | # | Sujet | Catégorie | Description |
 |---|-------|-----------|-------------|
@@ -36,9 +38,9 @@ Icône **📌** sur chaque carte → envoie le sujet au **Parking Lot** (stand-b
 
 ---
 
-## 🎯 Phase 2 — Carte de priorisation (Impact × Effort)
+## 🎯 Phase 2 — Matrice Impact/Effort
 
-Carte **Prioriser sujets** à deux axes. On clique un sujet à gauche pour le poser, puis on le **glisse à la souris** selon :
+Matrice à deux axes. On clique un sujet à gauche pour le poser, puis on le **glisse à la souris** selon :
 
 - **Axe vertical** : Fort impact (haut) ↔ Faible impact (bas)
 - **Axe horizontal** : Faible effort (gauche) ↔ Fort effort (droite)
@@ -75,7 +77,7 @@ Pour chaque sujet priorisé : nom, **objectif SMART** (génération assistée pa
 
 ## 🗺️ Phase 4 — Roadmap & Gantt interactif
 
-Vision sur 18 mois (juillet 2026 → décembre 2027). Le diagramme de Gantt est **éditable directement** :
+Vision de **2026 à 2030**, année par année. Le sélecteur **Année** (‹ 2026 ›) est toujours visible ; la vue **Mois** affiche les 12 mois de l'année choisie, la vue **Semaines** zoome sur 1, 2 ou 3 mois (menu déroulant Vue + clic sur un mois pour zoomer). Le diagramme de Gantt est **éditable directement** :
 
 - **Glisser une barre** → décale la période complète du projet.
 - **Tirer les bords** d'une barre → modifie le mois de début ou de fin (les *plages de dates*).
