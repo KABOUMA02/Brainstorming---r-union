@@ -287,6 +287,8 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .note-tx:focus{outline:none;}
 .note-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.18);}
 .note-auth{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:#4B5563;}
+.note-who{cursor:pointer;border-radius:6px;padding:2px 5px;margin:-2px -5px;transition:background .15s;}
+.note-who:hover{background:rgba(255,255,255,.6);}
 .note-acts{display:flex;gap:4px;}
 .note-acts button{background:rgba(255,255,255,.55);border:none;border-radius:5px;width:24px;height:24px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;}
 .note-acts button:hover{background:#fff;}
@@ -569,24 +571,34 @@ window.selectAll=()=>{S.selected=S.topics.filter(t=>!t.parked&&matchCat(t)).map(
 window.selectNone=()=>{S.selected=[];render();};
 window.delSelected=()=>{if(!S.selected.length)return;if(!confirm(`Supprimer ${S.selected.length} sujet(s) ? Cette action est définitive.`))return;const rem=new Set(S.selected);S.topics=S.topics.filter(t=>!rem.has(t.id));S.projects=S.projects.filter(p=>!rem.has(p.tid));S.selected=[];S.selMode=false;persist();toast(`🗑 ${rem.size} sujet(s) supprimé(s)`);render();};
 
-// ─── MENU PERSONNES (clic sur une carte) ─────────────────────────
-let peopleTid=null,peoplePos={x:0,y:0};
-window.openPeople=(tid,x,y)=>{peopleTid=tid;peoplePos={x,y};renderPeopleMenu();setTimeout(()=>document.addEventListener('pointerdown',peopleOutside),0);};
+// ─── MENU PERSONNES (cartes du brainstorming + post-it du parking) ─
+let peopleTid=null,peoplePos={x:0,y:0},peopleKind='topic';
+window.openPeople=(tid,x,y)=>{peopleKind='topic';peopleTid=tid;peoplePos={x,y};renderPeopleMenu();setTimeout(()=>document.addEventListener('pointerdown',peopleOutside),0);};
+window.openNotePeople=(nid,x,y)=>{peopleKind='note';peopleTid=nid;peoplePos={x,y};renderPeopleMenu();setTimeout(()=>document.addEventListener('pointerdown',peopleOutside),0);};
 function peopleOutside(e){const m=document.getElementById('pmenu');if(m&&!m.contains(e.target))closePeople();}
-function closePeople(){const m=document.getElementById('pmenu');if(m)m.remove();document.removeEventListener('pointerdown',peopleOutside);peopleTid=null;}
+function closePeople(){const m=document.getElementById('pmenu');if(m)m.remove();document.removeEventListener('pointerdown',peopleOutside);peopleTid=null;peopleKind='topic';}
+function noteWho(n){if(!n.who)n.who=n.owner?[n.owner]:[];return n.who;}
 function renderPeopleMenu(){
   const old=document.getElementById('pmenu');if(old)old.remove();
-  const t=S.topics.find(z=>z.id===peopleTid);if(!t)return;
+  let title,sel,toggleFn;
+  if(peopleKind==='note'){
+    const n=S.parking.find(z=>z.id===peopleTid);if(!n)return;
+    sel=noteWho(n);title=`💡 Qui porte cette idée ?`;toggleFn='toggleNotePerson';
+  }else{
+    const t=S.topics.find(z=>z.id===peopleTid);if(!t)return;
+    sel=t.votes;title=`👥 Personnes sur « ${t.title.length>24?t.title.slice(0,24)+'…':t.title} »`;toggleFn='togglePerson';
+  }
   const el=document.createElement('div');el.className='pmenu';el.id='pmenu';
   el.style.left=Math.max(8,Math.min(peoplePos.x,window.innerWidth-224))+'px';
   el.style.top=Math.max(8,Math.min(peoplePos.y,window.innerHeight-280))+'px';
-  el.innerHTML=`<div class="pmenu-h">👥 Personnes sur « ${t.title.length>24?t.title.slice(0,24)+'…':t.title} »</div>`+
-    S.team.map(m=>{const on=t.votes.includes(m.id);return `<div class="pmenu-it ${on?'on':''}" onclick="event.stopPropagation();togglePerson('${t.id}','${m.id}')"><span class="pm-av" style="background:${m.color}">${(m.label[0]||'?').toUpperCase()}</span><span class="pm-nm">${m.label} <small style="color:var(--muted);font-weight:500">${m.role}</small></span><span class="pm-chk">${on?'✓':''}</span></div>`;}).join('')+
+  el.innerHTML=`<div class="pmenu-h">${title}</div>`+
+    S.team.map(m=>{const on=sel.includes(m.id);return `<div class="pmenu-it ${on?'on':''}" onclick="event.stopPropagation();${toggleFn}('${peopleTid}','${m.id}')"><span class="pm-av" style="background:${m.color}">${(m.label[0]||'?').toUpperCase()}</span><span class="pm-nm">${m.label} <small style="color:var(--muted);font-weight:500">${m.role}</small></span><span class="pm-chk">${on?'✓':''}</span></div>`;}).join('')+
     `<div class="pmenu-add" onclick="event.stopPropagation();openTeam()">＋ Nouveau membre</div>`;
   el.onpointerdown=e=>e.stopPropagation();
   document.body.appendChild(el);
 }
 window.togglePerson=(tid,mid)=>{const t=S.topics.find(z=>z.id===tid);if(!t)return;const i=t.votes.indexOf(mid);if(i>=0)t.votes.splice(i,1);else t.votes.push(mid);persist();render();renderPeopleMenu();};
+window.toggleNotePerson=(nid,mid)=>{const n=S.parking.find(z=>z.id===nid);if(!n)return;const w=noteWho(n);const i=w.indexOf(mid);if(i>=0)w.splice(i,1);else w.push(mid);persist();render();renderPeopleMenu();};
 
 // ─── GLISSER-RÉORGANISER les cartes ──────────────────────────────
 let dragTid=null;
@@ -1055,10 +1067,10 @@ function p5(){
       <div class="note-acts"><button onclick="unpark('${t.id}')" title="Réactiver vers le brainstorming">↩︎</button></div>
     </div>
   </div>`).join('')}
-  ${notes.map(n=>{const m=member(n.owner);return `<div class="note" style="background-color:${n.color};${rot()}"><span class="pin"></span>
+  ${notes.map(n=>{const who=(n.who||(n.owner?[n.owner]:[])).map(id=>member(id)).filter(Boolean);return `<div class="note" style="background-color:${n.color};${rot()}"><span class="pin"></span>
     <textarea class="note-tx" placeholder="Écrire l'idée…" onchange="parkText('${n.id}',this.value)">${n.text||''}</textarea>
     <div class="note-foot">
-      <span class="note-auth">${m?`<span class="vdot" style="width:16px;height:16px;background:${m.color}">${(m.label[0]||'?').toUpperCase()}</span> ${m.label}`:'Anonyme'}</span>
+      <span class="note-auth note-who" onclick="openNotePeople('${n.id}',event.clientX,event.clientY)" title="Cliquer pour choisir qui porte l'idée">${who.length?who.map(m=>`<span class="vdot" style="width:16px;height:16px;background:${m.color}">${(m.label[0]||'?').toUpperCase()}</span>`).join('')+` ${who.length===1?who[0].label:who.length+' personnes'}`:'＋ Qui ?'}</span>
       <div class="note-acts">
         <button onclick="parkColor('${n.id}')" title="Changer la couleur">🎨</button>
         <button onclick="delPark('${n.id}')" title="Supprimer">🗑</button>
@@ -1068,7 +1080,7 @@ function p5(){
   <div class="add-note" onclick="addParkNote()"><span style="font-size:30px">+</span>Nouveau post-it</div>
 </div>`;
 }
-window.addParkNote=()=>{S.parking.push({id:'pk'+Date.now(),text:'',color:NOTE_COLORS[S.parking.length%NOTE_COLORS.length],owner:S.voter});persist();render();};
+window.addParkNote=()=>{S.parking.push({id:'pk'+Date.now(),text:'',color:NOTE_COLORS[S.parking.length%NOTE_COLORS.length],owner:null,who:[]});persist();render();};
 window.parkText=(id,v)=>{const n=S.parking.find(x=>x.id===id);if(n)n.text=v;persist();};
 window.parkColor=id=>{const n=S.parking.find(x=>x.id===id);if(!n)return;const i=NOTE_COLORS.indexOf(n.color);n.color=NOTE_COLORS[(i+1)%NOTE_COLORS.length];persist();render();};
 window.delPark=id=>{S.parking=S.parking.filter(x=>x.id!==id);persist();render();};
@@ -1109,7 +1121,7 @@ window.tmSave=()=>{
   if(removed.length){
     S.topics.forEach(t=>{t.votes=t.votes.filter(v=>!removed.includes(v));});
     S.projects.forEach(p=>{p.owners=(p.owners||[]).filter(o=>!removed.includes(o));(p.tasks||[]).forEach(tk=>{tk.who=(tk.who||[]).filter(w=>!removed.includes(w));});});
-    S.parking.forEach(n=>{if(removed.includes(n.owner))n.owner=null;});
+    S.parking.forEach(n=>{if(removed.includes(n.owner))n.owner=null;if(n.who)n.who=n.who.filter(w=>!removed.includes(w));});
   }
   if(!S.team.find(m=>m.id===S.voter))S.voter=S.team[0]?S.team[0].id:null;
   closeTeam();persist();toast('✅ Équipe mise à jour');render();

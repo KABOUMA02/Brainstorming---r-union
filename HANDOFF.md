@@ -55,8 +55,9 @@
 | 29 | 2026-06-11 | Nom de l'espace dans l'en-tête coloré avec la couleur de l'espace |
 | 30 | 2026-06-11 | Suppression d'espaces : ✕ au survol des onglets (confirmation, garde dernier espace) — MAJ auto HANDOFF |
 | 31 | 2026-06-11 | Export CSV de la roadmap (séparateur ;, BOM UTF-8 pour Excel français) |
+| 32 | 2026-06-11 | Post-it : clic sur le prénom = menu équipe pour choisir qui porte l'idée (multi-personnes) |
 
 ## Compteur de modifications
-- **Total : 31**
+- **Total : 32**
 - Dernière mise à jour automatique du handoff : modification n°30
 - Prochaine mise à jour automatique : modification n°35
