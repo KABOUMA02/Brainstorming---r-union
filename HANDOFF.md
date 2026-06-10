@@ -7,9 +7,10 @@
 
 ## État actuel
 - Application complète et testée : `anfama-workshop.html`.
-- **2 espaces de marque** (Anfama Consulting / Studio) + création libre via bouton « ＋ » (les nouveaux espaces sont **vierges**). Données isolées, thème de couleur par marque.
+- **2 espaces de marque** (Anfama Consulting / Studio) + création libre via bouton « ＋ » (les nouveaux espaces sont **vierges**) et **suppression** via ✕ au survol de l'onglet (impossible de supprimer le dernier). Données isolées, thème de couleur par marque ; le nom de l'espace dans l'en-tête prend la **couleur de l'espace**.
 - **Filtre par type** (Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio) sur toutes les sections.
-- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 📌 parking, 🗑 supprimer, **mode sélection multiple**) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, **années 2026-2030** avec sélecteur toujours visible, zoom 1/2/3 mois, fiche latérale) · Parking Lot (liège + post-it).
+- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 📌 parking, 🗑 supprimer, **mode sélection multiple**) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, **années 2026-2030** avec sélecteur toujours visible, zoom 1/2/3 mois, fiche latérale, export **texte + CSV** Excel français) · Parking Lot (liège + post-it).
+- **Animations** : entrée de phase en cascade, barres Gantt qui poussent, survols (cartes, post-it, avatars), modales en fondu (désactivées si `prefers-reduced-motion`).
 - Boutons des cartes : 📌 (épingle, gauche) puis 🗑 (supprimer, droite).
 - Équipe éditable, sauvegarde automatique (navigateur, clé `anf_ws4`).
 - Dépôt git poussé sur GitHub (branche `main`).
@@ -51,8 +52,11 @@
 | 26 | 2026-06-11 | Suppression du logo « anfama. » dans l'en-tête (sous-titre agrandi) |
 | 27 | 2026-06-11 | Nouvel espace créé via « ＋ » = complètement vierge (aucun sujet pré-chargé) |
 | 28 | 2026-06-11 | Animations : entrée de phase en cascade, barres Gantt qui poussent, survols (cartes, post-it, avatars), modales |
+| 29 | 2026-06-11 | Nom de l'espace dans l'en-tête coloré avec la couleur de l'espace |
+| 30 | 2026-06-11 | Suppression d'espaces : ✕ au survol des onglets (confirmation, garde dernier espace) — MAJ auto HANDOFF |
+| 31 | 2026-06-11 | Export CSV de la roadmap (séparateur ;, BOM UTF-8 pour Excel français) |
 
 ## Compteur de modifications
-- **Total : 28**
-- Dernière mise à jour automatique du handoff : modification n°25
-- Prochaine mise à jour automatique : modification n°30
+- **Total : 31**
+- Dernière mise à jour automatique du handoff : modification n°30
+- Prochaine mise à jour automatique : modification n°35

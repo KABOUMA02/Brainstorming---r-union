@@ -22,6 +22,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 /* SPACE SWITCHER */
 #spaces{display:flex;gap:5px;background:rgba(255,255,255,.07);padding:4px;border-radius:30px;}
 .sp-tab{display:flex;align-items:center;gap:6px;padding:6px 14px;border:none;background:transparent;color:#94A3B8;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;border-radius:24px;cursor:pointer;transition:all .15s;}
+.sp-del{display:none;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;font-size:9px;line-height:1;color:#94A3B8;flex-shrink:0;}
+.sp-tab:hover .sp-del{display:flex;}
+.sp-del:hover{background:rgba(255,255,255,.22);color:#fff;}
+.sp-tab.on .sp-del:hover{background:rgba(0,0,0,.1);color:#0F172A;}
 .sp-tab:hover{color:#fff;}
 .sp-tab.on{background:#fff;color:var(--navy);}
 .sp-dot{width:9px;height:9px;border-radius:50%;}
@@ -441,6 +445,16 @@ function activate(key){
   applyTheme(key);
 }
 window.switchSpace=key=>{if(key===APP.active)return;closePeople();persist();APP.active=key;activate(key);S.phase=1;S.ficheId=null;S.selT=null;S.actP=null;S.ep=null;S._anim=true;persist();render();};
+window.deleteSpace=key=>{
+  if(SPACE_ORDER.length<=1){toast('⚠️ Impossible de supprimer le dernier espace');return;}
+  const b=BRANDS[key]||{};
+  if(!confirm('Supprimer l\'espace « '+(b.label||key)+' » et toutes ses données (sujets, projets, parking) ? Cette action est définitive.'))return;
+  delete APP.meta[key];delete APP.spaces[key];
+  APP.order=APP.order.filter(k=>k!==key);
+  BRANDS=APP.meta;SPACE_ORDER=APP.order;
+  if(APP.active===key){APP.active=APP.order[0];activate(APP.active);S.phase=1;S.ficheId=null;S.selT=null;S.actP=null;S.ep=null;S.catFilter=null;}
+  S._anim=true;persist();render();toast('🗑 Espace « '+(b.label||key)+' » supprimé');
+};
 async function persist(){
   try{
     const sp=APP.spaces[APP.active];
@@ -499,8 +513,8 @@ function render(){
   ];
   document.getElementById('tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${S.phase===i+1?'on':''}" onclick="go(${i+1})">${t.ic} ${t.l}<span class="num">${counts[i]}</span></button>`).join('');
   document.getElementById('avatars').innerHTML=S.team.map(m=>`<span class="av" style="background:${m.color}" title="${m.label} · ${m.role}">${(m.label[0]||'?').toUpperCase()}</span>`).join('');
-  const so=document.getElementById('spaces');if(so)so.innerHTML=SPACE_ORDER.map(k=>`<button class="sp-tab ${APP.active===k?'on':''}" onclick="switchSpace('${k}')"><span class="sp-dot" style="background:${(BRANDS[k]||{}).primary||'#94A3B8'}"></span>${(BRANDS[k]||{}).label||k}</button>`).join('')+`<button class="sp-tab sp-add" onclick="openAddSpace()" title="Ajouter un espace">＋</button>`;
-  const hs=document.querySelector('.hdr-sub');if(hs){const lbl=(BRANDS[APP.active]||{}).label||'';hs.innerHTML=(/^anfama/i.test(lbl)?'':'Anfama ')+`<strong style="color:#fff">${lbl}</strong> · Workshop`;}
+  const so=document.getElementById('spaces');if(so)so.innerHTML=SPACE_ORDER.map(k=>`<button class="sp-tab ${APP.active===k?'on':''}" onclick="switchSpace('${k}')"><span class="sp-dot" style="background:${(BRANDS[k]||{}).primary||'#94A3B8'}"></span>${(BRANDS[k]||{}).label||k}${SPACE_ORDER.length>1?`<span class="sp-del" onclick="event.stopPropagation();deleteSpace('${k}')" title="Supprimer cet espace">✕</span>`:''}</button>`).join('')+`<button class="sp-tab sp-add" onclick="openAddSpace()" title="Ajouter un espace">＋</button>`;
+  const hs=document.querySelector('.hdr-sub');if(hs){const b=BRANDS[APP.active]||{};const lbl=b.label||'';hs.innerHTML=(/^anfama/i.test(lbl)?'':'Anfama ')+`<strong style="color:${b.primary||'#fff'}">${lbl}</strong> · Workshop`;}
   const app=document.getElementById('app');
   app.classList.toggle('anim',!!S._anim);S._anim=false;
   if(S.phase===1)app.innerHTML=p1();
@@ -771,7 +785,7 @@ function p4(){
   const unfinished=S.topics.filter(t=>t.prio&&!t.parked&&matchCat(t)&&!S.projects.find(p=>p.tid===t.id));
   return `
 <div class="ph"><div class="ph-l"><h1>🗺️ Roadmap Anfama ${BRANDS[APP.active].label}</h1><p>${prjs.length} projet(s) · cliquez une barre pour la fiche · glissez-la (vue Mois) pour changer les dates</p></div>
-<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="go(3)">← Retour</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
+<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="go(3)">← Retour</button><button class="btn ghost" onclick="exportCsv()">📊 CSV</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
 ${ganttFilterBar()}
 <div class="leg-row">${Object.entries(CATS).map(([k,v])=>`<div class="leg"><div class="leg-sq" style="background:${v.h}"></div>${v.l}</div>`).join('')}</div>
 ${prjs.length===0?`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px"><div class="ei">📅</div><p>Aucun projet avec des dates définies.<br>Retournez à l'étape 3 pour compléter vos projets.</p></div>`:(S.gView==='weeks'?ganttWeeks(prjs):ganttMonths(prjs))}
@@ -926,6 +940,28 @@ window.exportRm=()=>{
   a.download=`roadmap-anfama-${new Date().toISOString().slice(0,10)}.txt`;
   a.click();
   toast('📥 Export téléchargé !');
+};
+window.exportCsv=()=>{
+  if(!S.projects.length){toast('⚠️ Aucun projet à exporter');return;}
+  const esc=v=>{v=(v==null?'':String(v)).replace(/"/g,'""');return `"${v}"`;};
+  const stat=s=>s==='todo'?'À lancer':s==='wip'?'En cours':'Terminé';
+  const rows=[['Projet','Catégorie','Priorité','Objectif','Responsables','Début','Fin','Statut','Tâches faites','Tâches','Notes']];
+  S.projects.forEach(p=>{
+    const topic=S.topics.find(t=>t.id===p.tid);
+    const q=QUADS.find(x=>x.id===(topic?topic.prio:null));
+    const owners=(p.owners||[]).map(o=>{const m=member(o);return m?m.label:o;}).join(', ');
+    const tasks=(p.tasks||[]).map(tk=>`[${tk.done?'x':' '}] ${tk.text}`).join(' | ');
+    const done=(p.tasks||[]).filter(t=>t.done).length,tot=(p.tasks||[]).length;
+    rows.push([p.name,cat(topic||{}).l,q?q.l:'',p.obj||'',owners,p.start||'',p.end||'',stat(p.status),tot?`${done}/${tot}`:'',tasks,p.notes||'']);
+  });
+  // BOM UTF-8 + séparateur ; pour Excel français
+  const csv='﻿'+rows.map(r=>r.map(esc).join(';')).join('\r\n');
+  const sp=((BRANDS[APP.active]||{}).label||'espace').toLowerCase().replace(/\s+/g,'-');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`roadmap-anfama-${sp}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('📊 CSV téléchargé !');
 };
 
 // ─── SIDE FICHE DRAWER ───────────────────────────────────────────
