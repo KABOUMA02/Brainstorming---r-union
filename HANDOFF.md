@@ -3,13 +3,14 @@
 > Document de passation : où on en est, quoi faire ensuite.
 > Mis à jour selon la règle de [`CLAUDE.md`](CLAUDE.md) (question si MAJ importante · auto toutes les 5 modifications).
 
-**Dernière mise à jour :** 10 juin 2026
+**Dernière mise à jour :** 11 juin 2026
 
 ## État actuel
 - Application complète et testée : `anfama-workshop.html`.
-- **2 espaces de marque** (Anfama Consulting / Studio) avec bascule en en-tête, données isolées et thème de couleur par marque.
+- **2 espaces de marque** (Anfama Consulting / Studio) + création libre via bouton « ＋ ». Données isolées, thème de couleur par marque.
 - **Filtre par type** (Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio) sur toutes les sections.
-- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 🗑 supprimer) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, zoom 1/2/3 mois, fiche latérale) · Parking Lot (liège + post-it).
+- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 📌 parking, 🗑 supprimer, **mode sélection multiple**) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, **années 2026-2030** avec sélecteur toujours visible, zoom 1/2/3 mois, fiche latérale) · Parking Lot (liège + post-it).
+- Boutons des cartes : 📌 (épingle, gauche) puis 🗑 (supprimer, droite).
 - Équipe éditable, sauvegarde automatique (navigateur, clé `anf_ws4`).
 - Dépôt git poussé sur GitHub (branche `main`).
 
@@ -17,8 +18,7 @@
 - Logos officiels (`logo-consulting.png`, `logo-studio.png`) à déposer dans le dossier pour remplacer le mark SVG (l'utilisateur n'a pas encore fourni les fichiers).
 
 ## En attente / à faire
-- **Push GitHub** vers `https://github.com/Anfamacontact/Brainstorming-.git`.
-- 📸 Affiner le visuel du Parking Lot et de la map de réservation à réception des photos de l'utilisateur.
+- *(rien de bloquant)*
 
 ## Historique des modifications
 | # | Date | Modification |
@@ -43,8 +43,13 @@
 | 18 | 2026-06-10 | Gantt : ajout de la vue 3 mois (1/2/3 mois) |
 | 19 | 2026-06-10 | Espaces réduits à 2 (Consulting + Studio), retrait de Groupe |
 | 20 | 2026-06-10 | Espaces dynamiques : bouton « ＋ » pour créer un espace (nom + couleur) |
+| 21 | 2026-06-11 | Bouton 🗑 déplacé à droite du bouton 📌 sur les cartes |
+| 22 | 2026-06-11 | Mode sélection multiple : ☑ Sélectionner / Tout sélectionner / Supprimer N |
+| 23 | 2026-06-11 | Gantt : années 2026-2030, sélecteur Année toujours visible (vue Mois et Semaines) |
+| 24 | 2026-06-11 | Gantt : vue Mois filtrée par année (12 mois affichés), drag adapté à la fenêtre visible |
+| 25 | 2026-06-11 | MAJ automatique HANDOFF (multiple de 5) |
 
 ## Compteur de modifications
-- **Total : 20**
-- Dernière mise à jour automatique du handoff : modification n°20
-- Prochaine mise à jour automatique : modification n°25
+- **Total : 25**
+- Dernière mise à jour automatique du handoff : modification n°25
+- Prochaine mise à jour automatique : modification n°30

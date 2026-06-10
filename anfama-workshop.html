@@ -91,10 +91,13 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .tcard.voted{border-color:var(--green);}
 .stripe{position:absolute;top:0;left:0;right:0;height:3px;}
 .vcnt{position:absolute;top:10px;right:10px;background:var(--orange);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
-.park-btn{position:absolute;top:9px;right:38px;background:#fff;border:1px solid var(--border);border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;z-index:2;transition:all .15s;}
+.park-btn{position:absolute;top:9px;right:67px;background:#fff;border:1px solid var(--border);border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;z-index:2;transition:all .15s;}
 .park-btn:hover{border-color:var(--orange);background:var(--orange-lt);}
-.del-btn{position:absolute;top:9px;right:67px;background:#fff;border:1px solid var(--border);border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;z-index:2;transition:all .15s;}
+.del-btn{position:absolute;top:9px;right:38px;background:#fff;border:1px solid var(--border);border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;z-index:2;transition:all .15s;}
 .del-btn:hover{border-color:var(--red);background:#FEF2F2;}
+.sel-chk{position:absolute;top:9px;left:9px;width:20px;height:20px;border:2px solid var(--border);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;z-index:3;color:transparent;transition:all .15s;}
+.sel-chk.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+.tcard.sel-on{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-lt);}
 .cat-sel{max-width:190px;}
 .ccat{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-bottom:9px;display:inline-block;}
 .ttl{font-weight:600;font-size:13px;line-height:1.4;margin-bottom:7px;}
@@ -369,11 +372,11 @@ const PC=['#F97316','#6366F1','#22C55E','#0EA5E9','#EC4899','#EAB308','#8B5CF6',
 const NOTE_COLORS=['#FEF3C7','#FBCFE8','#BFDBFE','#BBF7D0','#FED7AA','#DDD6FE','#FECDD3','#A7F3D0'];
 const MN=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
 const MONTHS=[];
-for(let y=2026;y<=2027;y++) for(let m=0;m<12;m++){
-  if(y===2026&&m<6) continue;
+for(let y=2026;y<=2030;y++) for(let m=0;m<12;m++){
   MONTHS.push({y,m,key:`${y}-${String(m+1).padStart(2,'0')}`,l:`${MN[m]} ${String(y).slice(2)}`});
 }
 const NM=MONTHS.length;
+let _gCtx={vis:MONTHS,n:NM,start:0};
 function mIdx(k){return MONTHS.findIndex(x=>x.key===k);}
 function cat(t){return CATS[t.cat]||CATS.process;}
 function member(id){return S.team.find(m=>m.id===id);}
@@ -400,7 +403,8 @@ let SPACE_ORDER=['consulting','studio'];
 let APP={active:'consulting',spaces:{}};
 let S={
   phase:1, voter:null, selT:null, ficheId:null, teamDraft:null,
-  gView:'months', gFocus:null, gSpan:1, catFilter:null,
+  gView:'months', gFocus:null, gSpan:1, gYear:2026, catFilter:null,
+  selMode:false, selected:[],
   team:[], topics:[], projects:[], parking:[], actP:null, ep:null
 };
 
@@ -485,7 +489,7 @@ function render(){
   else app.innerHTML=p5();
   document.getElementById('fiche').innerHTML=S.ficheId?ficheHTML(S.ficheId):'';
 }
-window.go=n=>{closePeople();S.phase=n;render();};
+window.go=n=>{closePeople();S.phase=n;S.selMode=false;S.selected=[];render();};
 
 // ─── FILTRE PAR TYPE (catégorie) ─────────────────────────────────
 function matchCat(t){return !S.catFilter||(t&&t.cat===S.catFilter);}
@@ -501,14 +505,15 @@ function p1(){
   const active=S.topics.filter(t=>!t.parked&&matchCat(t));
   return `
 <div class="ph"><div class="ph-l"><h1>💡 Brainstorming</h1><p>Glissez les cartes pour les réorganiser · cliquez pour ajouter des personnes · 📌 parking</p></div>
-<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="openAddTopic()">+ Ajouter un sujet</button><button class="btn prim" onclick="go(2)">Prioriser →</button></div></div>
+<div class="ph-r">${catFilterBar()}${S.selMode?`<button class="gf-btn" onclick="selectAll()">Tout sélectionner</button>${S.selected.length>0?`<button class="gf-btn" style="background:var(--red);border-color:var(--red);color:#fff" onclick="delSelected()">🗑 Supprimer (${S.selected.length})</button>`:''}<button class="btn ghost" onclick="toggleSelMode()">✕ Quitter</button>`:`<button class="btn ghost" onclick="toggleSelMode()">☑ Sélectionner</button><button class="btn ghost" onclick="openAddTopic()">+ Ajouter un sujet</button><button class="btn prim" onclick="go(2)">Prioriser →</button>`}</div></div>
 <div class="tip">🖐️ <strong>Glissez les cartes</strong> pour les réorganiser · <strong>cliquez une carte</strong> pour ajouter / retirer des personnes · 🗑 pour supprimer</div>
 <div class="tgrid">${active.map(tc).join('')}<div class="add-card" onclick="openAddTopic()"><span style="font-size:26px">+</span>Ajouter un sujet</div></div>`;
 }
 function tc(t){
-  const c=cat(t);
-  return `<div class="tcard" draggable="true" ondragstart="dragStart(event,'${t.id}')" ondragend="dragEnd(event)" ondragover="dragOver(event,'${t.id}')" ondragleave="dragLeave(event)" ondrop="dropOn(event,'${t.id}')" onclick="openPeople('${t.id}',event.clientX,event.clientY)">
+  const c=cat(t);const sel=S.selected.includes(t.id);
+  return `<div class="tcard${sel?' sel-on':''}" draggable="${!S.selMode}" ondragstart="dragStart(event,'${t.id}')" ondragend="dragEnd(event)" ondragover="dragOver(event,'${t.id}')" ondragleave="dragLeave(event)" ondrop="dropOn(event,'${t.id}')" onclick="${S.selMode?`toggleSel('${t.id}')`:`openPeople('${t.id}',event.clientX,event.clientY)`}">
 <div class="stripe" style="background:${c.h}"></div>
+${S.selMode?`<div class="sel-chk${sel?' on':''}" onclick="event.stopPropagation();toggleSel('${t.id}')">✓</div>`:''}
 <div class="del-btn" onclick="event.stopPropagation();delTopic('${t.id}')" title="Supprimer le sujet">🗑</div>
 <div class="park-btn" onclick="event.stopPropagation();park('${t.id}')" title="Mettre en parking lot">📌</div>
 ${t.votes.length>0?`<div class="vcnt">${t.votes.length}</div>`:''}
@@ -523,6 +528,11 @@ window.setVoter=v=>{S.voter=v;render();};
 window.park=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=true;persist();toast('📌 Déplacé dans le Parking');render();};
 window.delTopic=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;if(!confirm('Supprimer le sujet « '+t.title+' » ? Cette action est définitive.'))return;S.topics=S.topics.filter(x=>x.id!==id);S.projects=S.projects.filter(p=>p.tid!==id);persist();toast('🗑 Sujet supprimé');render();};
 window.unpark=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=false;persist();toast('↩︎ Réactivé');render();};
+window.toggleSelMode=()=>{S.selMode=!S.selMode;S.selected=[];render();};
+window.toggleSel=id=>{const i=S.selected.indexOf(id);if(i>=0)S.selected.splice(i,1);else S.selected.push(id);render();};
+window.selectAll=()=>{S.selected=S.topics.filter(t=>!t.parked&&matchCat(t)).map(t=>t.id);render();};
+window.selectNone=()=>{S.selected=[];render();};
+window.delSelected=()=>{if(!S.selected.length)return;if(!confirm(`Supprimer ${S.selected.length} sujet(s) ? Cette action est définitive.`))return;const rem=new Set(S.selected);S.topics=S.topics.filter(t=>!rem.has(t.id));S.projects=S.projects.filter(p=>!rem.has(p.tid));S.selected=[];S.selMode=false;persist();toast(`🗑 ${rem.size} sujet(s) supprimé(s)`);render();};
 
 // ─── MENU PERSONNES (clic sur une carte) ─────────────────────────
 let peopleTid=null,peoplePos={x:0,y:0};
@@ -750,6 +760,8 @@ ${unfinished.length>0?`<div class="warn">⚠️ <strong>${unfinished.length} suj
 function nowIdx(){const now=new Date();return mIdx(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`);}
 function ganttFilterBar(){
   const w=S.gView==='weeks';
+  const yrs=[2026,2027,2028,2029,2030];
+  const yMos=MONTHS.filter(m=>m.y===S.gYear);
   return `<div class="gfilter">
     <div class="gf-grp"><span class="gf-lbl">Vue</span>
       <select class="gf-sel" onchange="setGView(this.value)">
@@ -757,16 +769,21 @@ function ganttFilterBar(){
         <option value="weeks" ${w?'selected':''}>📆 Semaines</option>
       </select>
     </div>
-    ${w?`<div class="gf-grp"><span class="gf-lbl">Période</span>
+    <div class="gf-grp"><span class="gf-lbl">Année</span>
+      <button class="gf-nav" onclick="gYearShift(-1)">‹</button>
+      <select class="gf-sel" onchange="gSetYear(+this.value)">${yrs.map(y=>`<option value="${y}" ${y===S.gYear?'selected':''}>${y}</option>`).join('')}</select>
+      <button class="gf-nav" onclick="gYearShift(1)">›</button>
+    </div>
+    ${w?`<div class="gf-grp"><span class="gf-lbl">Mois</span>
       <button class="gf-nav" onclick="gShift(-1)">‹</button>
-      <select class="gf-sel" onchange="gSetFocus(this.value)">${MONTHS.map(m=>`<option value="${m.key}" ${m.key===S.gFocus?'selected':''}>${m.l}</option>`).join('')}</select>
+      <select class="gf-sel" onchange="gSetFocus(this.value)">${yMos.map(m=>`<option value="${m.key}" ${m.key===S.gFocus?'selected':''}>${m.l}</option>`).join('')}</select>
       <button class="gf-nav" onclick="gShift(1)">›</button>
     </div>
     <div class="gf-grp"><span class="gf-lbl">Afficher</span>
       <button class="gf-btn ${S.gSpan===1?'on':''}" onclick="setSpan(1)">1 mois</button>
       <button class="gf-btn ${S.gSpan===2?'on':''}" onclick="setSpan(2)">2 mois</button>
       <button class="gf-btn ${S.gSpan===3?'on':''}" onclick="setSpan(3)">3 mois</button>
-    </div>`:`<div class="gf-hint">💡 Cliquez un mois dans l'en-tête pour zoomer en vue semaines</div>`}
+    </div>`:``}
   </div>`;
 }
 function ganttRowLabel(p){
@@ -777,19 +794,24 @@ function ganttRowLabel(p){
   </div>`;
 }
 function ganttMonths(prjs){
+  const vis=MONTHS.filter(m=>m.y===S.gYear);
+  const vn=vis.length;const vStart=mIdx(vis[0].key);
+  _gCtx={vis,n:vn,start:vStart};
   const nowI=nowIdx();
   return `<div class="gantt-outer">
   <div class="gantt-hdr">
     <div class="gc-lbl">PROJET</div>
-    <div class="gc-months">${MONTHS.map((m,i)=>`<div class="gc-m clk${i===nowI?' now':''}" onclick="drillMonth('${m.key}')" title="Zoomer sur ${m.l} (vue semaines)">${m.l}</div>`).join('')}</div>
+    <div class="gc-months">${vis.map(m=>`<div class="gc-m clk${mIdx(m.key)===nowI?' now':''}" onclick="drillMonth('${m.key}')" title="Zoomer sur ${m.l} (vue semaines)">${m.l}</div>`).join('')}</div>
   </div>
   ${prjs.map(p=>{
     const si=mIdx(p.start),ei=mIdx(p.end);
-    const lp=Math.max(0,si)*100/NM,wp=Math.max(1,(Math.min(ei,NM-1)-Math.max(si,0)+1))*100/NM;
+    const visible=si>=0&&ei>=0&&si<=vStart+vn-1&&ei>=vStart;
+    const csi=Math.max(si,vStart),cei=Math.min(ei,vStart+vn-1);
+    const lp=(csi-vStart)*100/vn,wp=Math.max(1,(cei-csi+1))*100/vn;
     return `<div class="gr">${ganttRowLabel(p)}
       <div class="gr-t">
-        ${MONTHS.map((m,i)=>`<div class="gcol${i===nowI?' now':''}" style="left:${i*100/NM}%;width:${100/NM}%"></div>`).join('')}
-        ${si>=0&&ei>=0?`<div class="gbar" id="bar-${p.tid}" style="left:${lp}%;width:${wp}%;background:${p.color}" title="${p.name}\n${p.start} → ${p.end}\nGlisser = déplacer · bords = redimensionner · clic = fiche" onpointerdown="startBarDrag(event,'${p.tid}','move')">
+        ${vis.map((m,i)=>`<div class="gcol${mIdx(m.key)===nowI?' now':''}" style="left:${i*100/vn}%;width:${100/vn}%"></div>`).join('')}
+        ${visible?`<div class="gbar" id="bar-${p.tid}" style="left:${lp}%;width:${wp}%;background:${p.color}" title="${p.name}\n${p.start} → ${p.end}\nGlisser = déplacer · bords = redimensionner · clic = fiche" onpointerdown="startBarDrag(event,'${p.tid}','move')">
           <div class="gh gh-l" onpointerdown="startBarDrag(event,'${p.tid}','l')"></div>
           <span class="gbar-lab">${p.name.length>17?p.name.slice(0,17)+'…':p.name}</span>
           <div class="gh gh-r" onpointerdown="startBarDrag(event,'${p.tid}','r')"></div>
@@ -825,25 +847,28 @@ function ganttWeeks(prjs){
   }).join('')}
 </div>`;
 }
-window.setGView=v=>{S.gView=v;if(v==='weeks'&&!S.gFocus)S.gFocus=MONTHS[0].key;render();};
-window.gSetFocus=k=>{S.gFocus=k;render();};
-window.gShift=d=>{const i=mIdx(S.gFocus);const ni=Math.max(0,Math.min(NM-1,(i<0?0:i)+d));S.gFocus=MONTHS[ni].key;render();};
+window.setGView=v=>{S.gView=v;if(v==='weeks'&&!S.gFocus){const ym=MONTHS.find(m=>m.y===S.gYear);S.gFocus=ym?ym.key:MONTHS[0].key;}render();};
+window.gSetFocus=k=>{S.gFocus=k;const m=MONTHS.find(x=>x.key===k);if(m)S.gYear=m.y;render();};
+window.gSetYear=y=>{S.gYear=y;if(S.gFocus){const m=MONTHS.find(x=>x.key===S.gFocus);if(!m||m.y!==y){const ym=MONTHS.find(x=>x.y===y);if(ym)S.gFocus=ym.key;}}render();};
+window.gYearShift=d=>{S.gYear=Math.max(2026,Math.min(2030,S.gYear+d));const ym=MONTHS.find(m=>m.y===S.gYear);if(ym&&S.gView==='weeks')S.gFocus=ym.key;render();};
+window.gShift=d=>{const yMos=MONTHS.filter(m=>m.y===S.gYear);const i=yMos.findIndex(m=>m.key===S.gFocus);const ni=Math.max(0,Math.min(yMos.length-1,(i<0?0:i)+d));if(yMos[ni])S.gFocus=yMos[ni].key;render();};
 window.setSpan=n=>{S.gSpan=n;render();};
-window.drillMonth=k=>{S.gView='weeks';S.gFocus=k;render();};
+window.drillMonth=k=>{const m=MONTHS.find(x=>x.key===k);if(m)S.gYear=m.y;S.gView='weeks';S.gFocus=k;render();};
 window.startBarDrag=(e,tid,mode)=>{
   e.preventDefault();e.stopPropagation();
   const p=S.projects.find(x=>x.tid===tid);if(!p)return;
   const bar=document.getElementById('bar-'+tid);const track=bar?bar.parentElement:null;if(!track)return;
-  const trackW=track.getBoundingClientRect().width;const monthW=trackW/NM;
+  const {n:gN,start:gStart}=_gCtx;
+  const trackW=track.getBoundingClientRect().width;const monthW=trackW/gN;
   const startX=e.clientX;const origSi=mIdx(p.start),origEi=mIdx(p.end);
   let moved=false,newSi=origSi,newEi=origEi;
   const onMove=ev=>{
     const dx=ev.clientX-startX;const dm=Math.round(dx/monthW);
     if(Math.abs(dx)>3)moved=true;
-    if(mode==='move'){const span=origEi-origSi;newSi=Math.max(0,Math.min(NM-1-span,origSi+dm));newEi=newSi+span;}
-    else if(mode==='l'){newSi=Math.max(0,Math.min(origEi,origSi+dm));newEi=origEi;}
-    else if(mode==='r'){newEi=Math.max(origSi,Math.min(NM-1,origEi+dm));newSi=origSi;}
-    bar.style.left=(newSi*100/NM)+'%';bar.style.width=((newEi-newSi+1)*100/NM)+'%';
+    if(mode==='move'){const span=origEi-origSi;newSi=Math.max(gStart,Math.min(gStart+gN-1-span,origSi+dm));newEi=newSi+span;}
+    else if(mode==='l'){newSi=Math.max(gStart,Math.min(origEi,origSi+dm));newEi=origEi;}
+    else if(mode==='r'){newEi=Math.max(origSi,Math.min(gStart+gN-1,origEi+dm));newSi=origSi;}
+    bar.style.left=((newSi-gStart)*100/gN)+'%';bar.style.width=((newEi-newSi+1)*100/gN)+'%';
   };
   const onUp=()=>{
     document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);
