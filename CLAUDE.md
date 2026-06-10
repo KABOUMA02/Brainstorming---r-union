@@ -11,11 +11,12 @@ Application web **mono-fichier**, sans build ni dépendances.
 - `README.md` — présentation du dépôt.
 
 ## Architecture
-- **3 espaces** isolés (marques) : **Anfama Groupe**, **Anfama Consulting**, **Anfama Studio**. Bascule via `#spaces` en en-tête (`switchSpace`). Chaque espace = `{team, topics, projects, parking}` propre, dans `APP.spaces[<clé>]`.
-- L'objet **`S`** porte l'UI + des références vers l'espace actif (`S.team/topics/projects/parking` pointent vers `APP.spaces[APP.active]`). `persist()` resynchronise `S` → espace actif avant sauvegarde.
-- **Thème de marque** par espace via `BRANDS` (couleurs `--orange` / `--orange-lt` réécrites par `applyTheme`) : Groupe = teal, Consulting = bleu, Studio = orange.
+- **2 espaces** isolés (marques) : **Anfama Consulting** (bleu), **Anfama Studio** (orange). Définis par `BRANDS` + `SPACE_ORDER`. Bascule via `#spaces` en en-tête (`switchSpace`). Chaque espace = `{team, topics, projects, parking}` propre, dans `APP.spaces[<clé>]`. *(L'espace « Groupe » a été retiré.)*
+- L'objet **`S`** porte l'UI (dont `catFilter`, état du Gantt) + des références vers l'espace actif (`S.team/topics/projects/parking` → `APP.spaces[APP.active]`). `persist()` resynchronise `S` → espace actif avant sauvegarde.
+- **Thème de marque** par espace via `applyTheme` (réécrit `--orange` / `--orange-lt`).
+- **Filtre par type** global (`S.catFilter`, `catFilterBar`/`matchCat`) disponible sur toutes les phases : Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio.
 - Persistance via le wrapper **`store`** (`window.storage` + repli `localStorage`), clé **`anf_ws4`** (migration depuis `anf_ws3` → espace Consulting, puis `anf_ws2`).
-- 5 phases : Brainstorming → Priorisation (**carte Impact × Effort**, glisser-déposer) → Projets → Roadmap (**Gantt interactif** : vues Mois ↔ Semaines, zoom 1–2 mois, clic sur un mois pour drill ; **fiche latérale**) → Parking Lot (**tableau liège**, post-it épinglés).
+- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 🗑 supprimer) → **Matrice Impact/Effort** (glisser-déposer) → Projets → Roadmap (**Gantt** : vues Mois ↔ Semaines via menu déroulant, zoom 1/2/3 mois, clic sur un mois pour drill ; **fiche latérale**) → **Parking Lot** (tableau liège, post-it épinglés).
 - Aucune étape de build : ouvrir le fichier directement, ou `python -m http.server 8765` puis `http://localhost:8765/anfama-workshop.html`.
 
 ## Conventions

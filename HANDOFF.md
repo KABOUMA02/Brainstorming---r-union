@@ -7,10 +7,15 @@
 
 ## État actuel
 - Application complète et testée : `anfama-workshop.html`.
-- **3 espaces de marque** (Anfama Groupe / Consulting / Studio) avec bascule en en-tête, données isolées et thème de couleur par marque.
-- 5 phases : Brainstorming · Priorisation (Impact × Effort) · Projets · Roadmap (Gantt interactif **vues Mois/Semaines**, zoom 1–2 mois, fiche latérale) · Parking Lot (**liège + post-it**).
+- **2 espaces de marque** (Anfama Consulting / Studio) avec bascule en en-tête, données isolées et thème de couleur par marque.
+- **Filtre par type** (Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio) sur toutes les sections.
+- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 🗑 supprimer) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, zoom 1/2/3 mois, fiche latérale) · Parking Lot (liège + post-it).
 - Équipe éditable, sauvegarde automatique (navigateur, clé `anf_ws4`).
 - Dépôt git poussé sur GitHub (branche `main`).
+
+## À clarifier
+- 3e espace : l'utilisateur a évoqué « rajouter aussi un espace » (nom non précisé) → en attente.
+- Logos officiels (`logo-consulting.png`, `logo-studio.png`) à déposer dans le dossier pour remplacer le mark SVG.
 
 ## En attente / à faire
 - **Push GitHub** vers `https://github.com/Anfamacontact/Brainstorming-.git`.
@@ -30,8 +35,16 @@
 | 9 | 2026-06-10 | Filtres Gantt : vue Mois ↔ Semaines, zoom 1–2 mois, clic mois = drill |
 | 10 | 2026-06-10 | Suppression du bloc de stats (brainstorming) |
 | 11 | 2026-06-10 | Parking lot : texture liège réaliste + post-it épinglés / empilés |
+| 12 | 2026-06-10 | Cartes interactives : glisser-réorganiser + menu d'ajout de personnes au clic |
+| 13 | 2026-06-10 | Gantt : sélecteur Vue Mois/Semaines réuni dans un menu déroulant |
+| 14 | 2026-06-10 | Bouton 🗑 supprimer sur les cartes du brainstorming |
+| 15 | 2026-06-10 | Suppression de la barre des prénoms (voters) au-dessus des cartes |
+| 16 | 2026-06-10 | Filtre par type (catégorie) sur toutes les sections |
+| 17 | 2026-06-10 | Renommage : Priorisation → Matrice Impact/Effort · Parking → Parking Lot |
+| 18 | 2026-06-10 | Gantt : ajout de la vue 3 mois (1/2/3 mois) |
+| 19 | 2026-06-10 | Espaces réduits à 2 (Consulting + Studio), retrait de Groupe |
 
 ## Compteur de modifications
-- **Total : 11**
-- Dernière mise à jour automatique du handoff : modification n°10
-- Prochaine mise à jour automatique : modification n°15
+- **Total : 19**
+- Dernière mise à jour automatique du handoff : modification n°19
+- Prochaine mise à jour automatique : modification n°20

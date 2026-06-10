@@ -91,6 +91,9 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .vcnt{position:absolute;top:10px;right:10px;background:var(--orange);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
 .park-btn{position:absolute;top:9px;right:38px;background:#fff;border:1px solid var(--border);border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;z-index:2;transition:all .15s;}
 .park-btn:hover{border-color:var(--orange);background:var(--orange-lt);}
+.del-btn{position:absolute;top:9px;right:67px;background:#fff;border:1px solid var(--border);border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;z-index:2;transition:all .15s;}
+.del-btn:hover{border-color:var(--red);background:#FEF2F2;}
+.cat-sel{max-width:190px;}
 .ccat{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-bottom:9px;display:inline-block;}
 .ttl{font-weight:600;font-size:13px;line-height:1.4;margin-bottom:7px;}
 .tdsc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:9px;}
@@ -386,15 +389,14 @@ function defaultTopics(){return [
   ];}
 function blankSpace(){return {team:JSON.parse(JSON.stringify(DEFAULT_TEAM)),topics:defaultTopics(),projects:[],parking:[]};}
 const BRANDS={
-  groupe:{label:'Groupe',primary:'#0E7490',light:'#ECFEFF'},
   consulting:{label:'Consulting',primary:'#2563EB',light:'#EFF6FF'},
   studio:{label:'Studio',primary:'#F97316',light:'#FFF7ED'}
 };
-const SPACE_ORDER=['groupe','consulting','studio'];
+const SPACE_ORDER=['consulting','studio'];
 let APP={active:'consulting',spaces:{}};
 let S={
   phase:1, voter:null, selT:null, ficheId:null, teamDraft:null,
-  gView:'months', gFocus:null, gSpan:1,
+  gView:'months', gFocus:null, gSpan:1, catFilter:null,
   team:[], topics:[], projects:[], parking:[], actP:null, ep:null
 };
 
@@ -425,7 +427,7 @@ async function loadSt(){
     let legacy=null;
     try{const r=await store.get('anf_ws3');if(r&&r.value)legacy=JSON.parse(r.value);}catch(e){}
     if(!legacy){try{const r=await store.get('anf_ws2');if(r&&r.value){const o=JSON.parse(r.value);legacy={topics:o.topics,projects:o.projects};}}catch(e){}}
-    app={active:'consulting',spaces:{groupe:blankSpace(),consulting:blankSpace(),studio:blankSpace()}};
+    app={active:'consulting',spaces:{}};SPACE_ORDER.forEach(k=>app.spaces[k]=blankSpace());
     if(legacy){const c=app.spaces.consulting;
       if(legacy.team&&legacy.team.length)c.team=legacy.team;
       if(legacy.topics&&legacy.topics.length)c.topics=legacy.topics;
@@ -448,10 +450,10 @@ async function loadSt(){
 // ─── RENDER ──────────────────────────────────────────────────────
 const TABS=[
   {ic:'💡',l:'Brainstorming'},
-  {ic:'🎯',l:'Priorisation'},
+  {ic:'🎯',l:'Matrice Impact/Effort'},
   {ic:'📁',l:'Projets'},
   {ic:'🗺️',l:'Roadmap'},
-  {ic:'📌',l:'Parking'}
+  {ic:'📌',l:'Parking Lot'}
 ];
 function render(){
   const counts=[
@@ -475,20 +477,29 @@ function render(){
 }
 window.go=n=>{closePeople();S.phase=n;render();};
 
+// ─── FILTRE PAR TYPE (catégorie) ─────────────────────────────────
+function matchCat(t){return !S.catFilter||(t&&t.cat===S.catFilter);}
+function matchCatProj(p){const t=S.topics.find(x=>x.id===p.tid);return !S.catFilter||(t&&t.cat===S.catFilter);}
+function catFilterBar(){return `<select class="gf-sel cat-sel" onchange="setCatFilter(this.value)" title="Filtrer par type">
+  <option value="all" ${!S.catFilter?'selected':''}>🏷️ Tous les types</option>
+  ${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${S.catFilter===k?'selected':''}>${v.l}</option>`).join('')}
+</select>`;}
+window.setCatFilter=v=>{S.catFilter=(v==='all'?null:v);render();};
+
 // ─── PHASE 1 · BRAINSTORMING ─────────────────────────────────────
 function p1(){
-  const active=S.topics.filter(t=>!t.parked);
+  const active=S.topics.filter(t=>!t.parked&&matchCat(t));
   return `
 <div class="ph"><div class="ph-l"><h1>💡 Brainstorming</h1><p>Glissez les cartes pour les réorganiser · cliquez pour ajouter des personnes · 📌 parking</p></div>
-<div class="ph-r"><button class="btn ghost" onclick="openAddTopic()">+ Ajouter un sujet</button><button class="btn prim" onclick="go(2)">Prioriser →</button></div></div>
-<div class="tip">🖐️ <strong>Glissez les cartes</strong> pour les réorganiser · <strong>cliquez une carte</strong> pour ajouter / retirer des personnes</div>
-<div class="voters">${S.team.map(m=>`<button class="vbtn ${S.voter===m.id?'on':''}" onclick="setVoter('${m.id}')" style="${S.voter===m.id?`border-color:${m.color};background:${m.color}18`:''}"><span class="vd" style="background:${m.color}"></span>${m.label} <small style="opacity:.65">${m.role}</small><strong style="color:${m.color}">${S.topics.reduce((s,t)=>s+(t.votes.includes(m.id)?1:0),0)}</strong></button>`).join('')}</div>
+<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="openAddTopic()">+ Ajouter un sujet</button><button class="btn prim" onclick="go(2)">Prioriser →</button></div></div>
+<div class="tip">🖐️ <strong>Glissez les cartes</strong> pour les réorganiser · <strong>cliquez une carte</strong> pour ajouter / retirer des personnes · 🗑 pour supprimer</div>
 <div class="tgrid">${active.map(tc).join('')}<div class="add-card" onclick="openAddTopic()"><span style="font-size:26px">+</span>Ajouter un sujet</div></div>`;
 }
 function tc(t){
   const c=cat(t);
   return `<div class="tcard" draggable="true" ondragstart="dragStart(event,'${t.id}')" ondragend="dragEnd(event)" ondragover="dragOver(event,'${t.id}')" ondragleave="dragLeave(event)" ondrop="dropOn(event,'${t.id}')" onclick="openPeople('${t.id}',event.clientX,event.clientY)">
 <div class="stripe" style="background:${c.h}"></div>
+<div class="del-btn" onclick="event.stopPropagation();delTopic('${t.id}')" title="Supprimer le sujet">🗑</div>
 <div class="park-btn" onclick="event.stopPropagation();park('${t.id}')" title="Mettre en parking lot">📌</div>
 ${t.votes.length>0?`<div class="vcnt">${t.votes.length}</div>`:''}
 <span class="ccat ${c.c}">${c.l}</span>
@@ -500,6 +511,7 @@ ${t.votes.length>0?`<div class="vcnt">${t.votes.length}</div>`:''}
 window.vote=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;const i=t.votes.indexOf(S.voter);if(i>=0)t.votes.splice(i,1);else t.votes.push(S.voter);persist();render();};
 window.setVoter=v=>{S.voter=v;render();};
 window.park=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=true;persist();toast('📌 Déplacé dans le Parking');render();};
+window.delTopic=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;if(!confirm('Supprimer le sujet « '+t.title+' » ? Cette action est définitive.'))return;S.topics=S.topics.filter(x=>x.id!==id);S.projects=S.projects.filter(p=>p.tid!==id);persist();toast('🗑 Sujet supprimé');render();};
 window.unpark=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=false;persist();toast('↩︎ Réactivé');render();};
 
 // ─── MENU PERSONNES (clic sur une carte) ─────────────────────────
@@ -536,12 +548,12 @@ function derivePrio(t){
   t.prio=highImpact?(lowEffort?'now':'plan'):(lowEffort?'del':'drop');
 }
 function p2(){
-  const active=S.topics.filter(t=>!t.parked);
+  const active=S.topics.filter(t=>!t.parked&&matchCat(t));
   const unplaced=active.filter(t=>t.mx==null).sort((a,b)=>b.votes.length-a.votes.length);
   const placed=active.filter(t=>t.mx!=null);
   return `
-<div class="ph"><div class="ph-l"><h1>🎯 Prioriser les sujets</h1><p>Glissez chaque sujet selon son <strong>impact</strong> et l'<strong>effort</strong> nécessaire</p></div>
-<div class="ph-r"><button class="btn ghost" onclick="go(1)">← Retour</button><button class="btn prim" onclick="go(3)">Projets →</button></div></div>
+<div class="ph"><div class="ph-l"><h1>🎯 Matrice Impact / Effort</h1><p>Glissez chaque sujet selon son <strong>impact</strong> et l'<strong>effort</strong> nécessaire</p></div>
+<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="go(1)">← Retour</button><button class="btn prim" onclick="go(3)">Projets →</button></div></div>
 <div class="tip">👆 Cliquez un sujet à gauche pour le poser · <strong>glissez</strong> une pastille pour la positionner · <strong>cliquez-la</strong> pour ajouter des personnes</div>
 <div class="prio-wrap">
   <div>
@@ -599,10 +611,10 @@ window.startDotDrag=(e,tid)=>{
 
 // ─── PHASE 3 · PROJECTS ──────────────────────────────────────────
 function p3(){
-  const priorTops=S.topics.filter(t=>t.prio&&!t.parked).sort((a,b)=>{const o={now:0,plan:1,del:2,drop:3};return(o[a.prio]||0)-(o[b.prio]||0);});
+  const priorTops=S.topics.filter(t=>t.prio&&!t.parked&&matchCat(t)).sort((a,b)=>{const o={now:0,plan:1,del:2,drop:3};return(o[a.prio]||0)-(o[b.prio]||0);});
   return `
 <div class="ph"><div class="ph-l"><h1>📁 Définition des projets</h1><p>Objectif SMART, responsable et calendrier pour chaque projet</p></div>
-<div class="ph-r"><button class="btn ghost" onclick="go(2)">← Retour</button><button class="btn prim" onclick="go(4)">Roadmap →</button></div></div>
+<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="go(2)">← Retour</button><button class="btn prim" onclick="go(4)">Roadmap →</button></div></div>
 <div class="proj-wrap">
   <div>
     ${priorTops.length===0?`<div class="empty"><div class="ei">🎯</div><p>Aucun sujet priorisé.<br>Retournez à l'étape 2.</p></div>`:
@@ -714,11 +726,11 @@ window.saveProj=tid=>{
 
 // ─── PHASE 4 · ROADMAP / GANTT ───────────────────────────────────
 function p4(){
-  const prjs=S.projects.filter(p=>p.start&&p.end);
-  const unfinished=S.topics.filter(t=>t.prio&&!t.parked&&!S.projects.find(p=>p.tid===t.id));
+  const prjs=S.projects.filter(p=>p.start&&p.end&&matchCatProj(p));
+  const unfinished=S.topics.filter(t=>t.prio&&!t.parked&&matchCat(t)&&!S.projects.find(p=>p.tid===t.id));
   return `
 <div class="ph"><div class="ph-l"><h1>🗺️ Roadmap Anfama ${BRANDS[APP.active].label}</h1><p>${prjs.length} projet(s) · cliquez une barre pour la fiche · glissez-la (vue Mois) pour changer les dates</p></div>
-<div class="ph-r"><button class="btn ghost" onclick="go(3)">← Retour</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
+<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="go(3)">← Retour</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
 ${ganttFilterBar()}
 <div class="leg-row">${Object.entries(CATS).map(([k,v])=>`<div class="leg"><div class="leg-sq" style="background:${v.h}"></div>${v.l}</div>`).join('')}</div>
 ${prjs.length===0?`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px"><div class="ei">📅</div><p>Aucun projet avec des dates définies.<br>Retournez à l'étape 3 pour compléter vos projets.</p></div>`:(S.gView==='weeks'?ganttWeeks(prjs):ganttMonths(prjs))}
@@ -743,6 +755,7 @@ function ganttFilterBar(){
     <div class="gf-grp"><span class="gf-lbl">Afficher</span>
       <button class="gf-btn ${S.gSpan===1?'on':''}" onclick="setSpan(1)">1 mois</button>
       <button class="gf-btn ${S.gSpan===2?'on':''}" onclick="setSpan(2)">2 mois</button>
+      <button class="gf-btn ${S.gSpan===3?'on':''}" onclick="setSpan(3)">3 mois</button>
     </div>`:`<div class="gf-hint">💡 Cliquez un mois dans l'en-tête pour zoomer en vue semaines</div>`}
   </div>`;
 }
@@ -931,13 +944,13 @@ window.taskWho=(tid,kid,oid)=>{const p=fProj(tid);if(!p)return;const tk=(p.tasks
 
 // ─── PHASE 5 · PARKING LOT ───────────────────────────────────────
 function p5(){
-  const parkedTopics=S.topics.filter(t=>t.parked);
-  const notes=S.parking;
+  const parkedTopics=S.topics.filter(t=>t.parked&&matchCat(t));
+  const notes=S.catFilter?[]:S.parking;
   const empty=parkedTopics.length===0&&notes.length===0;
   let i=0;const rot=()=>{const r=[-3,2,-2,3,-1,1.5][i++%6];return `transform:rotate(${r}deg)`;};
   return `
 <div class="ph"><div class="ph-l"><h1>📌 Parking Lot</h1><p>Idées en stand-by · à reprendre plus tard. Notez tout ce qui mérite d'être gardé sous le coude.</p></div>
-<div class="ph-r"><button class="btn prim" onclick="addParkNote()">+ Ajouter un post-it</button></div></div>
+<div class="ph-r">${catFilterBar()}<button class="btn prim" onclick="addParkNote()">+ Ajouter un post-it</button></div></div>
 <div class="tip">📝 Cliquez dans un post-it pour écrire · 🎨 change la couleur · ↩︎ réactive un sujet vers le brainstorming</div>
 <div class="park-board">
   ${empty?`<div class="park-empty">📌 Aucune idée en parking.<br>Ajoutez un post-it ou mettez un sujet en stand-by depuis le Brainstorming (icône 📌 sur chaque carte).</div>`:''}
