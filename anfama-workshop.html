@@ -964,15 +964,16 @@ function drawGanttLinks(){
   svg.style.cssText=`position:absolute;left:0;top:0;width:${outer.scrollWidth}px;height:${outer.scrollHeight}px;pointer-events:none;z-index:7;overflow:visible`;
   pairs.forEach(([a,b])=>{
     const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
-    const upper=(ar.top<=br.top)?ar:br,lower=(ar.top<=br.top)?br:ar;
-    const ax=upper.left+upper.width/2-orect.left+sl,ay=upper.bottom-orect.top+st;
-    const bx=lower.left+lower.width/2-orect.left+sl,by=lower.top-orect.top+st;
-    const my=(ay+by)/2;
-    const d=`M ${ax} ${ay} C ${ax} ${my}, ${bx} ${my}, ${bx} ${by}`;
-    // halo blanc pour le contraste
-    const halo=document.createElementNS(NS,'path');halo.setAttribute('d',d);halo.setAttribute('fill','none');halo.setAttribute('stroke','#fff');halo.setAttribute('stroke-width','5.5');halo.setAttribute('stroke-linecap','round');svg.appendChild(halo);
-    const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#1E293B');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-dasharray','6 4');path.setAttribute('stroke-linecap','round');svg.appendChild(path);
-    [[ax,ay],[bx,by]].forEach(([cx,cy])=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','4');c.setAttribute('fill','#1E293B');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.5');svg.appendChild(c);});
+    // point de départ/arrivée = bord DROIT (fin) de chaque barre, à mi-hauteur
+    const ax=ar.right-orect.left+sl,ay=ar.top+ar.height/2-orect.top+st;
+    const bx=br.right-orect.left+sl,by=br.top+br.height/2-orect.top+st;
+    const cx=Math.max(ax,bx)+16; // canal vertical à droite des deux barres
+    // tracé en angle droit (carré) : sort du bout → vertical dans le canal → rentre au bout de l'autre
+    const d=`M ${ax} ${ay} L ${cx} ${ay} L ${cx} ${by} L ${bx} ${by}`;
+    const halo=document.createElementNS(NS,'path');halo.setAttribute('d',d);halo.setAttribute('fill','none');halo.setAttribute('stroke','#fff');halo.setAttribute('stroke-width','5');halo.setAttribute('stroke-linejoin','miter');svg.appendChild(halo);
+    const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#1E293B');path.setAttribute('stroke-width','2');path.setAttribute('stroke-linejoin','miter');svg.appendChild(path);
+    // petits carrés aux extrémités (sur le bord de chaque barre)
+    [[ax,ay],[bx,by]].forEach(([px,py])=>{const r=document.createElementNS(NS,'rect');r.setAttribute('x',px-3.5);r.setAttribute('y',py-3.5);r.setAttribute('width',7);r.setAttribute('height',7);r.setAttribute('fill','#1E293B');r.setAttribute('stroke','#fff');r.setAttribute('stroke-width','1.5');svg.appendChild(r);});
   });
   outer.appendChild(svg);
 }

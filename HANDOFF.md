@@ -61,8 +61,9 @@
 | 34 | 2026-06-11 | Retrait des boutons de navigation inter-sections (Prioriser/Retour/Projets/Roadmap) — onglets suffisent |
 | 35 | 2026-06-11 | MAJ automatique HANDOFF (multiple de 5) |
 | 36 | 2026-06-11 | Liens Gantt plus visibles (halo blanc + pastilles), tracés aussi en vue Semaines, redessin au scroll/resize |
+| 37 | 2026-06-11 | Liens Gantt : tracé en angle droit (carré) partant du bout des barres, carrés aux extrémités |
 
 ## Compteur de modifications
-- **Total : 36**
+- **Total : 37**
 - Dernière mise à jour automatique du handoff : modification n°35
 - Prochaine mise à jour automatique : modification n°40
