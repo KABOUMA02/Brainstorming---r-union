@@ -7,13 +7,13 @@
 
 ## État actuel
 - Application complète et testée : `anfama-workshop.html`.
-- **2 espaces de marque** (Anfama Consulting / Studio) + création libre via bouton « ＋ » (les nouveaux espaces sont **vierges**) et **suppression** via ✕ au survol de l'onglet (impossible de supprimer le dernier). Données isolées, thème de couleur par marque ; le nom de l'espace dans l'en-tête prend la **couleur de l'espace**.
+- **2 espaces de marque** (Anfama Consulting / Studio) + création libre via bouton « ＋ » et **suppression** via ✕ au survol de l'onglet (impossible de supprimer le dernier). Espaces **réordonnables par glisser-déposer** (ex. mettre Studio en premier). Données isolées, thème de couleur par marque ; nom de l'espace coloré dans l'en-tête. **Consulting** garde ses 8 sujets ; **Studio et tout nouvel espace démarrent minimalistes** (équipe = Anthony seul, aucun sujet — on ajoute au fur et à mesure).
+- Équipe par défaut : Anthony (CEO), Charlie, Florence, **Lorène** (Chef de projet · SEO, ex-« Moi », migration auto des données existantes).
+- **Navigation latérale gauche rétractable** : les phases (Brainstorming, Matrice, Projets, Roadmap, Parking Lot) sont dans une colonne verticale à gauche, repliable via le bouton « «/» » (préférence conservée, repli auto < 720px). La barre horizontale du haut a été retirée.
 - **Filtre par type** (Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio) sur toutes les sections.
-- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 📌 parking, 🗑 supprimer, **mode sélection multiple**) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, **années 2026-2030** avec sélecteur toujours visible, zoom 1/2/3 mois, fiche latérale, **liaison de projets** (trait + déplacement groupé), export **texte + CSV** Excel français) · Parking Lot (liège + post-it, **qui porte l'idée** au clic).
-- Navigation entre phases via les **onglets** uniquement (boutons « Retour / Prioriser → » retirés).
-- **Animations** : entrée de phase en cascade, barres Gantt qui poussent, survols (cartes, post-it, avatars), modales en fondu (désactivées si `prefers-reduced-motion`).
-- Boutons des cartes : 📌 (épingle, gauche) puis 🗑 (supprimer, droite).
-- Équipe éditable, sauvegarde automatique (navigateur, clé `anf_ws4`).
+- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 📌 parking, 🗑 supprimer, **mode sélection multiple**) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, **années 2026-2030**, zoom 1/2/3 mois, fiche latérale, **liaison de projets**, **menu Exporter ▾** = Texte/CSV/Excel/PDF) · Parking Lot (liège + post-it, **qui porte l'idée** au clic, **fausses punaises** décoratives).
+- **Sauvegarde blindée** : `localStorage` prioritaire (clé `anf_ws4`), témoin « 💾 Enregistré » dans l'en-tête, **bannière d'alerte** si le navigateur bloque le stockage (mode privé). `window.storage` en repli uniquement.
+- **Animations** : entrée de phase en cascade, barres Gantt qui poussent, survols, modales en fondu (désactivées si `prefers-reduced-motion`).
 - Dépôt git poussé sur GitHub (branche `main`).
 
 ## À clarifier
@@ -70,8 +70,15 @@
 | 43 | 2026-06-11 | Roadmap : réordonner les lignes par glisser (poignée ⠿ sur la barre de gauche), vues Mois ET Semaines |
 | 44 | 2026-06-11 | Vue Semaines : barres déplaçables/redimensionnables (parité totale avec la vue Mois), clic = fiche, liens |
 | 45 | 2026-06-11 | Export : bouton unique « Exporter ▾ » → menu déroulant avec 4 formats (Texte, CSV, Excel XLS, PDF) — MAJ auto HANDOFF |
+| 46 | 2026-06-11 | Sauvegarde blindée : localStorage prioritaire au chargement, témoin « 💾 Enregistré », bannière d'alerte si stockage bloqué |
+| 47 | 2026-06-11 | Membre « Moi » renommé « Lorène » (Chef de projet · SEO) — défaut + migration auto des données existantes (votes/responsables/tâches) |
+| 48 | 2026-06-11 | Studio + nouveaux espaces démarrent minimalistes (équipe = Anthony seul, aucun sujet) ; Consulting inchangé |
+| 49 | 2026-06-11 | Espaces réordonnables par glisser-déposer (onglets de marque) |
+| 50 | 2026-06-11 | Navigation latérale gauche rétractable (remplace la barre du haut), préférence conservée, auto-repli < 720px — MAJ auto HANDOFF |
+| 51 | 2026-06-11 | Roadmap : barre de tri plus compacte + menu Exporter au-dessus (z-index 300) |
+| 52 | 2026-06-11 | Parking Lot : 3 fausses punaises décoratives sur le tableau en liège |
 
 ## Compteur de modifications
-- **Total : 45**
-- Dernière mise à jour automatique du handoff : modification n°45
-- Prochaine mise à jour automatique : modification n°50
+- **Total : 52**
+- Dernière mise à jour automatique du handoff : modification n°50
+- Prochaine mise à jour automatique : modification n°55
