@@ -67,8 +67,10 @@
 | 40 | 2026-06-11 | Liens Gantt : canal vertical dans l'espace libre / contournement — ne passe plus sur les barres — MAJ auto HANDOFF |
 | 41 | 2026-06-11 | Définition des projets : tous les sujets s'affichent (création directe sans passer par la Matrice) |
 | 42 | 2026-06-11 | Parking Lot : liège clair et fin + cadre en bois clair (d'après photo de référence), texte/bouton adaptés |
+| 43 | 2026-06-11 | Roadmap : réordonner les lignes par glisser (poignée ⠿ sur la barre de gauche), vues Mois ET Semaines |
+| 44 | 2026-06-11 | Vue Semaines : barres déplaçables/redimensionnables (parité totale avec la vue Mois), clic = fiche, liens |
 
 ## Compteur de modifications
-- **Total : 42**
+- **Total : 44**
 - Dernière mise à jour automatique du handoff : modification n°40
 - Prochaine mise à jour automatique : modification n°45

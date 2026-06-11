@@ -198,7 +198,12 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .gc-m{flex:1;min-width:46px;text-align:center;padding:7px 2px;font-size:10px;font-weight:600;color:var(--muted);border-left:1px solid var(--border);}
 .gc-m.now{color:var(--orange);background:var(--orange-lt);font-weight:800;}
 .gr{display:flex;border-top:1px solid var(--border);}
-.gr-l{min-width:220px;max-width:220px;padding:8px 12px;border-right:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.gr-l{min-width:220px;max-width:220px;padding:8px 12px;border-right:1px solid var(--border);display:flex;align-items:center;gap:7px;cursor:grab;transition:background .12s;}
+.gr-l:active{cursor:grabbing;}
+.gr-l.row-dragging{opacity:.4;}
+.gr-l.row-over{background:var(--orange-lt);box-shadow:inset 0 3px 0 var(--orange);}
+.gr-grip{color:#CBD5E1;font-size:13px;line-height:1;letter-spacing:-3px;flex-shrink:0;cursor:grab;}
+.gr-l:hover .gr-grip{color:var(--orange);}
 .cstrip{width:4px;height:32px;border-radius:3px;flex-shrink:0;}
 .gr-nm{font-size:11px;font-weight:600;line-height:1.3;}
 .gr-ow{display:flex;gap:3px;margin-top:3px;}
@@ -844,8 +849,9 @@ function ganttFilterBar(){
 function ganttRowLabel(p){
   const owners=(p.owners||[]).map(oid=>member(oid)).filter(Boolean);
   const nl=(p.links||[]).filter(l=>fProj(l)).length;
-  return `<div class="gr-l"><div class="cstrip" style="background:${p.color}"></div>
-    <div><div class="gr-nm">${p.name.length>25?p.name.slice(0,25)+'…':p.name}${nl?` <span class="gr-link" title="Lié à ${nl} projet(s)">🔗${nl}</span>`:''}</div>
+  return `<div class="gr-l" draggable="true" ondragstart="rowDragStart(event,'${p.tid}')" ondragend="rowDragEnd(event)" ondragover="rowDragOver(event,'${p.tid}')" ondragleave="rowDragLeave(event)" ondrop="rowDrop(event,'${p.tid}')" title="Glisser pour réordonner les lignes">
+    <span class="gr-grip">⠿</span><div class="cstrip" style="background:${p.color}"></div>
+    <div style="min-width:0"><div class="gr-nm">${p.name.length>22?p.name.slice(0,22)+'…':p.name}${nl?` <span class="gr-link" title="Lié à ${nl} projet(s)">🔗${nl}</span>`:''}</div>
     <div class="gr-ow">${owners.map(o=>`<span class="oa" style="background:${o.color}" title="${o.label}">${(o.label[0]||'?').toUpperCase()}</span>`).join('')}</div></div>
   </div>`;
 }
@@ -897,7 +903,11 @@ function ganttWeeks(prjs){
     return `<div class="gr">${ganttRowLabel(p)}
       <div class="gr-t" style="min-width:${minW}px">
         ${cols.map((c,i)=>`<div class="gcol" style="left:${i*100/TW}%;width:${100/TW}%"></div>`).join('')}
-        ${first>=0?`<div class="gbar static" id="bar-${p.tid}" style="left:${first*100/TW}%;width:${(last-first+1)*100/TW}%;background:${p.color}" onclick="openFiche('${p.tid}')" title="${p.name}\n${p.start} → ${p.end}"><span class="gbar-lab">${p.name.length>17?p.name.slice(0,17)+'…':p.name}</span></div>`:`<div style="position:absolute;left:10px;top:15px;font-size:10px;color:var(--muted)">hors période</div>`}
+        ${first>=0?`<div class="gbar" id="bar-${p.tid}" style="left:${first*100/TW}%;width:${(last-first+1)*100/TW}%;background:${p.color}" title="${p.name}\n${p.start} → ${p.end}\nGlisser = déplacer · bords = redimensionner · clic = fiche" onpointerdown="startBarDragWk(event,'${p.tid}','move')">
+          <div class="gh gh-l" onpointerdown="startBarDragWk(event,'${p.tid}','l')"></div>
+          <span class="gbar-lab">${p.name.length>17?p.name.slice(0,17)+'…':p.name}</span>
+          <div class="gh gh-r" onpointerdown="startBarDragWk(event,'${p.tid}','r')"></div>
+        </div>`:`<div style="position:absolute;left:10px;top:15px;font-size:10px;color:var(--muted)">hors période</div>`}
       </div>
     </div>`;
   }).join('')}
@@ -943,6 +953,59 @@ window.startBarDrag=(e,tid,mode)=>{
       persist();render();toast(grp.length>1?`🔗 ${grp.length} projets liés déplacés`:'🗓️ Dates mises à jour');
     }
     else{openFiche(tid);}
+  };
+  document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
+};
+// ── Réordonner les lignes du Gantt (glisser la barre de gauche) — vues Mois ET Semaines
+let rowDragTid=null;
+window.rowDragStart=(e,tid)=>{rowDragTid=tid;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',tid);}catch(_){}const c=e.currentTarget;if(c)c.classList.add('row-dragging');};
+window.rowDragEnd=e=>{const c=e.currentTarget;if(c)c.classList.remove('row-dragging');document.querySelectorAll('.gr-l.row-over').forEach(x=>x.classList.remove('row-over'));rowDragTid=null;};
+window.rowDragOver=(e,tid)=>{e.preventDefault();const c=e.currentTarget;if(c&&rowDragTid&&rowDragTid!==tid)c.classList.add('row-over');};
+window.rowDragLeave=e=>{const c=e.currentTarget;if(c)c.classList.remove('row-over');};
+window.rowDrop=(e,tid)=>{e.preventDefault();const from=rowDragTid;rowDragTid=null;if(!from||from===tid)return;reorderProjects(from,tid);};
+function reorderProjects(fromTid,toTid){
+  const arr=S.projects;const fi=arr.findIndex(p=>p.tid===fromTid),ti=arr.findIndex(p=>p.tid===toTid);
+  if(fi<0||ti<0)return;const [m]=arr.splice(fi,1);const nt=arr.findIndex(p=>p.tid===toTid);
+  arr.splice(fi<ti?nt+1:nt,0,m);persist();render();toast('↕️ Ordre mis à jour');
+}
+// ── Déplacement/redimension d'une barre en VUE SEMAINES (snap au mois, comme la vue Mois)
+window.startBarDragWk=(e,tid,mode)=>{
+  e.preventDefault();e.stopPropagation();
+  const p=S.projects.find(x=>x.tid===tid);if(!p)return;
+  const bar=document.getElementById('bar-'+tid);const track=bar?bar.parentElement:null;if(!track)return;
+  const startI=mIdx(S.gFocus)<0?0:mIdx(S.gFocus);
+  const mis=[];for(let k=0;k<S.gSpan;k++){const i=startI+k;if(i<NM)mis.push(i);}
+  const wc=mis.map(i=>weeksOfMonth(MONTHS[i].y,MONTHS[i].m).length);
+  const TW=wc.reduce((a,b)=>a+b,0)||1;
+  const before={};let acc=0;mis.forEach((mi,k)=>{before[mi]=acc;acc+=wc[k];});
+  const minMi=mis[0],maxMi=mis[mis.length-1];
+  const rect=track.getBoundingClientRect();
+  const monthAtX=cx=>{const f=(cx-rect.left)/rect.width*TW;let a=0;for(let k=0;k<mis.length;k++){if(f<a+wc[k])return mis[k];a+=wc[k];}return maxMi;};
+  const setBarFor=(b,si,ei)=>{if(ei<minMi||si>maxMi){b.style.display='none';return;}b.style.display='';const cs=Math.max(minMi,Math.min(maxMi,si)),ce=Math.max(minMi,Math.min(maxMi,ei));const f=before[cs],l=before[ce]+wc[mis.indexOf(ce)];b.style.left=(f*100/TW)+'%';b.style.width=((l-f)*100/TW)+'%';};
+  const startM=monthAtX(e.clientX),origSi=mIdx(p.start),origEi=mIdx(p.end);
+  const grp=(mode==='move'?linkGroup(tid):[tid]).map(t=>{const gp=fProj(t);return {p:gp,si:mIdx(gp.start),ei:mIdx(gp.end)};});
+  let moved=false,nSi=origSi,nEi=origEi,curDm=0;
+  const onMove=ev=>{
+    if(Math.abs(ev.clientX-e.clientX)>3)moved=true;
+    let dm=monthAtX(ev.clientX)-startM;
+    if(mode==='move'){
+      const sp=origEi-origSi;let lo=minMi-origSi,hi=(maxMi-sp)-origSi;
+      grp.forEach(g=>{lo=Math.max(lo,0-g.si);hi=Math.min(hi,(NM-1)-g.ei);});
+      dm=Math.max(lo,Math.min(hi,dm));curDm=dm;nSi=origSi+dm;nEi=origEi+dm;
+      grp.forEach(g=>{const b=document.getElementById('bar-'+g.p.tid);if(b)setBarFor(b,g.si+dm,g.ei+dm);});
+    }
+    else if(mode==='l'){nSi=Math.max(minMi,Math.min(origEi,origSi+dm));nEi=origEi;setBarFor(bar,nSi,nEi);}
+    else if(mode==='r'){nEi=Math.max(origSi,Math.min(maxMi,origEi+dm));nSi=origSi;setBarFor(bar,nSi,nEi);}
+    if(grp.length>1||(p.links||[]).length)requestAnimationFrame(drawGanttLinks);
+  };
+  const onUp=()=>{
+    document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);
+    if(moved){
+      if(mode==='move'){grp.forEach(g=>{g.p.start=MONTHS[g.si+curDm].key;g.p.end=MONTHS[g.ei+curDm].key;});}
+      else{p.start=MONTHS[nSi].key;p.end=MONTHS[nEi].key;}
+      persist();render();toast(grp.length>1?`🔗 ${grp.length} projets liés déplacés`:'🗓️ Dates mises à jour');
+    }
+    else openFiche(tid);
   };
   document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
 };
