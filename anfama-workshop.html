@@ -54,6 +54,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .ph-l h1{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;}
 .ph-l p{color:var(--muted);font-size:12px;margin-top:3px;}
 .ph-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.exp-wrap{position:relative;}
+.exp-menu{display:none;position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:90;min-width:180px;padding:4px 0;animation:fadeUp .15s ease;}
+.exp-menu.open{display:block;}
+.exp-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:10px 16px;border:none;background:none;font-size:14px;color:var(--navy);cursor:pointer;text-align:left;transition:background .15s;}
+.exp-menu button:hover{background:var(--bg);}
 
 /* BUTTONS */
 .btn{padding:9px 18px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;border:none;}
@@ -429,7 +434,7 @@ function defaultTopics(){return [
   ];}
 function blankSpace(){return {team:JSON.parse(JSON.stringify(DEFAULT_TEAM)),topics:defaultTopics(),projects:[],parking:[]};}
 // Espace créé par l'utilisateur : aucun sujet pré-chargé
-function emptySpace(){return {team:JSON.parse(JSON.stringify(DEFAULT_TEAM)),topics:[],projects:[],parking:[]};}
+function emptySpace(){return {team:[{id:'Anthony',label:'Anthony',role:'CEO',color:'#F97316'}],topics:[],projects:[],parking:[]};}
 const DEFAULT_META={
   consulting:{label:'Consulting',primary:'#2563EB',light:'#EFF6FF'},
   studio:{label:'Studio',primary:'#F97316',light:'#FFF7ED'}
@@ -810,7 +815,7 @@ function p4(){
   const unfinished=S.topics.filter(t=>t.prio&&!t.parked&&matchCat(t)&&!S.projects.find(p=>p.tid===t.id));
   return `
 <div class="ph"><div class="ph-l"><h1>🗺️ Roadmap Anfama ${BRANDS[APP.active].label}</h1><p>${prjs.length} projet(s) · cliquez une barre pour la fiche · glissez-la (vue Mois) pour changer les dates</p></div>
-<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="exportCsv()">📊 CSV</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
+<div class="ph-r">${catFilterBar()}<div class="exp-wrap"><button class="btn prim" onclick="toggleExpMenu(event)">📥 Exporter ▾</button><div class="exp-menu" id="expMenu"><button onclick="exportRm()">📄 Texte (.txt)</button><button onclick="exportCsv()">📊 CSV (.csv)</button><button onclick="exportXls()">📗 Excel (.xls)</button><button onclick="exportPdf()">📕 PDF (.pdf)</button></div></div></div></div>
 ${ganttFilterBar()}
 <div class="leg-row">${Object.entries(CATS).map(([k,v])=>`<div class="leg"><div class="leg-sq" style="background:${v.h}"></div>${v.l}</div>`).join('')}</div>
 ${prjs.length===0?`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px"><div class="ei">📅</div><p>Aucun projet avec des dates définies.<br>Retournez à l'étape 3 pour compléter vos projets.</p></div>`:(S.gView==='weeks'?ganttWeeks(prjs):ganttMonths(prjs))}
@@ -1107,6 +1112,54 @@ window.exportCsv=()=>{
   a.download=`roadmap-anfama-${sp}-${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
   toast('📊 CSV téléchargé !');
+};
+
+window.toggleExpMenu=(e)=>{e.stopPropagation();const m=document.getElementById('expMenu');m.classList.toggle('open');const close=()=>{m.classList.remove('open');document.removeEventListener('click',close);};if(m.classList.contains('open'))setTimeout(()=>document.addEventListener('click',close),0);};
+
+window.exportXls=()=>{
+  if(!S.projects.length){toast('⚠️ Aucun projet à exporter');return;}
+  const stat=s=>s==='todo'?'À lancer':s==='wip'?'En cours':'Terminé';
+  const sp=((BRANDS[APP.active]||{}).label||'espace').toLowerCase().replace(/\s+/g,'-');
+  let xml='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n<Styles><Style ss:ID="head"><Font ss:Bold="1"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/></Style></Styles>\n<Worksheet ss:Name="Roadmap"><Table>\n';
+  const hdr=['Projet','Catégorie','Priorité','Objectif','Responsables','Début','Fin','Statut','Tâches faites','Tâches','Notes'];
+  xml+='<Row>'+hdr.map(h=>`<Cell ss:StyleID="head"><Data ss:Type="String">${h}</Data></Cell>`).join('')+'</Row>\n';
+  S.projects.forEach(p=>{
+    const topic=S.topics.find(t=>t.id===p.tid);
+    const q=QUADS.find(x=>x.id===(topic?topic.prio:null));
+    const owners=(p.owners||[]).map(o=>{const m=member(o);return m?m.label:o;}).join(', ');
+    const tasks=(p.tasks||[]).map(tk=>`[${tk.done?'x':' '}] ${tk.text}`).join(' | ');
+    const done=(p.tasks||[]).filter(t=>t.done).length,tot=(p.tasks||[]).length;
+    const vals=[p.name,cat(topic||{}).l,q?q.l:'',p.obj||'',owners,p.start||'',p.end||'',stat(p.status),tot?`${done}/${tot}`:'',tasks,p.notes||''];
+    xml+='<Row>'+vals.map(v=>`<Cell><Data ss:Type="String">${String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</Data></Cell>`).join('')+'</Row>\n';
+  });
+  xml+='</Table></Worksheet></Workbook>';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'}));
+  a.download=`roadmap-anfama-${sp}-${new Date().toISOString().slice(0,10)}.xls`;
+  a.click();
+  toast('📗 Excel téléchargé !');
+};
+
+window.exportPdf=()=>{
+  if(!S.projects.length){toast('⚠️ Aucun projet à exporter');return;}
+  const stat=s=>s==='todo'?'À lancer':s==='wip'?'En cours':'Terminé';
+  const sp=((BRANDS[APP.active]||{}).label||'espace');
+  let html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Roadmap ${sp}</title><style>body{font-family:system-ui,sans-serif;padding:40px;color:#1E293B;}h1{font-size:22px;margin-bottom:4px;}h2{font-size:14px;color:#64748B;font-weight:400;margin-bottom:24px;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#E2E8F0;text-align:left;padding:8px 10px;font-weight:600;}td{padding:8px 10px;border-bottom:1px solid #E2E8F0;}tr:nth-child(even){background:#F8FAFC;}.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;}</style></head><body>`;
+  html+=`<h1>Roadmap Anfama ${sp}</h1><h2>${new Date().toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} · ${S.projects.length} projet(s)</h2>`;
+  html+='<table><thead><tr><th>Projet</th><th>Catégorie</th><th>Priorité</th><th>Responsables</th><th>Début</th><th>Fin</th><th>Statut</th><th>Tâches</th></tr></thead><tbody>';
+  S.projects.forEach(p=>{
+    const topic=S.topics.find(t=>t.id===p.tid);
+    const q=QUADS.find(x=>x.id===(topic?topic.prio:null));
+    const owners=(p.owners||[]).map(o=>{const m=member(o);return m?m.label:o;}).join(', ');
+    const done=(p.tasks||[]).filter(t=>t.done).length,tot=(p.tasks||[]).length;
+    html+=`<tr><td><strong>${p.name}</strong></td><td>${cat(topic||{}).l}</td><td>${q?q.i+' '+q.l:''}</td><td>${owners||'—'}</td><td>${p.start||'—'}</td><td>${p.end||'—'}</td><td>${stat(p.status)}</td><td>${tot?done+'/'+tot:'—'}</td></tr>`;
+  });
+  html+='</tbody></table></body></html>';
+  const w=window.open('','_blank');
+  w.document.write(html);
+  w.document.close();
+  setTimeout(()=>{w.print();},400);
+  toast('📕 PDF : utilisez Imprimer → Enregistrer en PDF');
 };
 
 // ─── SIDE FICHE DRAWER ───────────────────────────────────────────

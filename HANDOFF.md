@@ -69,8 +69,9 @@
 | 42 | 2026-06-11 | Parking Lot : liège clair et fin + cadre en bois clair (d'après photo de référence), texte/bouton adaptés |
 | 43 | 2026-06-11 | Roadmap : réordonner les lignes par glisser (poignée ⠿ sur la barre de gauche), vues Mois ET Semaines |
 | 44 | 2026-06-11 | Vue Semaines : barres déplaçables/redimensionnables (parité totale avec la vue Mois), clic = fiche, liens |
+| 45 | 2026-06-11 | Export : bouton unique « Exporter ▾ » → menu déroulant avec 4 formats (Texte, CSV, Excel XLS, PDF) — MAJ auto HANDOFF |
 
 ## Compteur de modifications
-- **Total : 44**
-- Dernière mise à jour automatique du handoff : modification n°40
-- Prochaine mise à jour automatique : modification n°45
+- **Total : 45**
+- Dernière mise à jour automatique du handoff : modification n°45
+- Prochaine mise à jour automatique : modification n°50
