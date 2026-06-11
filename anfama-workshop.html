@@ -530,7 +530,7 @@ function render(){
   else if(S.phase===4)app.innerHTML=p4();
   else app.innerHTML=p5();
   document.getElementById('fiche').innerHTML=S.ficheId?ficheHTML(S.ficheId):'';
-  if(S.phase===4)requestAnimationFrame(drawGanttLinks);
+  if(S.phase===4){requestAnimationFrame(()=>requestAnimationFrame(drawGanttLinks));setTimeout(drawGanttLinks,60);}
 }
 window.go=n=>{closePeople();S.phase=n;S.selMode=false;S.selected=[];S._anim=true;render();};
 
@@ -896,7 +896,7 @@ function ganttWeeks(prjs){
     return `<div class="gr">${ganttRowLabel(p)}
       <div class="gr-t" style="min-width:${minW}px">
         ${cols.map((c,i)=>`<div class="gcol" style="left:${i*100/TW}%;width:${100/TW}%"></div>`).join('')}
-        ${first>=0?`<div class="gbar static" style="left:${first*100/TW}%;width:${(last-first+1)*100/TW}%;background:${p.color}" onclick="openFiche('${p.tid}')" title="${p.name}\n${p.start} → ${p.end}"><span class="gbar-lab">${p.name.length>17?p.name.slice(0,17)+'…':p.name}</span></div>`:`<div style="position:absolute;left:10px;top:15px;font-size:10px;color:var(--muted)">hors période</div>`}
+        ${first>=0?`<div class="gbar static" id="bar-${p.tid}" style="left:${first*100/TW}%;width:${(last-first+1)*100/TW}%;background:${p.color}" onclick="openFiche('${p.tid}')" title="${p.name}\n${p.start} → ${p.end}"><span class="gbar-lab">${p.name.length>17?p.name.slice(0,17)+'…':p.name}</span></div>`:`<div style="position:absolute;left:10px;top:15px;font-size:10px;color:var(--muted)">hors période</div>`}
       </div>
     </div>`;
   }).join('')}
@@ -945,30 +945,34 @@ window.startBarDrag=(e,tid,mode)=>{
   };
   document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
 };
-// Trace les traits entre projets liés (vue Mois uniquement)
+// Trace les traits entre projets liés (vues Mois et Semaines)
+let _glinkBound=false;
 function drawGanttLinks(){
   const outer=document.querySelector('.gantt-outer');
   const ex=outer&&outer.querySelector('.glink-svg');if(ex)ex.remove();
-  if(!outer||S.gView!=='months')return;
+  if(!outer||S.phase!==4)return;
   const drawn=new Set(),pairs=[];
   S.projects.forEach(p=>(p.links||[]).forEach(l=>{const key=[p.tid,l].sort().join('|');if(drawn.has(key))return;drawn.add(key);const a=document.getElementById('bar-'+p.tid),b=document.getElementById('bar-'+l);if(a&&b)pairs.push([a,b]);}));
+  // redessine au scroll horizontal (vue Semaines) — une seule liaison d'event
+  outer.onscroll=()=>drawGanttLinks();
+  if(!_glinkBound){_glinkBound=true;window.addEventListener('resize',()=>{if(S.phase===4)drawGanttLinks();});}
   if(!pairs.length)return;
   outer.style.position='relative';
   const orect=outer.getBoundingClientRect(),sl=outer.scrollLeft,st=outer.scrollTop;
   const NS='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','glink-svg');
-  svg.style.cssText=`position:absolute;left:0;top:0;width:${outer.scrollWidth}px;height:${outer.scrollHeight}px;pointer-events:none;z-index:6;overflow:visible`;
+  svg.style.cssText=`position:absolute;left:0;top:0;width:${outer.scrollWidth}px;height:${outer.scrollHeight}px;pointer-events:none;z-index:7;overflow:visible`;
   pairs.forEach(([a,b])=>{
     const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
     const upper=(ar.top<=br.top)?ar:br,lower=(ar.top<=br.top)?br:ar;
     const ax=upper.left+upper.width/2-orect.left+sl,ay=upper.bottom-orect.top+st;
     const bx=lower.left+lower.width/2-orect.left+sl,by=lower.top-orect.top+st;
     const my=(ay+by)/2;
-    const path=document.createElementNS(NS,'path');
-    path.setAttribute('d',`M ${ax} ${ay} C ${ax} ${my}, ${bx} ${my}, ${bx} ${by}`);
-    path.setAttribute('fill','none');path.setAttribute('stroke','#475569');path.setAttribute('stroke-width','2');path.setAttribute('stroke-dasharray','5 4');path.setAttribute('stroke-linecap','round');path.setAttribute('opacity','.85');
-    svg.appendChild(path);
-    [[ax,ay],[bx,by]].forEach(([cx,cy])=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','3.5');c.setAttribute('fill','#475569');svg.appendChild(c);});
+    const d=`M ${ax} ${ay} C ${ax} ${my}, ${bx} ${my}, ${bx} ${by}`;
+    // halo blanc pour le contraste
+    const halo=document.createElementNS(NS,'path');halo.setAttribute('d',d);halo.setAttribute('fill','none');halo.setAttribute('stroke','#fff');halo.setAttribute('stroke-width','5.5');halo.setAttribute('stroke-linecap','round');svg.appendChild(halo);
+    const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#1E293B');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-dasharray','6 4');path.setAttribute('stroke-linecap','round');svg.appendChild(path);
+    [[ax,ay],[bx,by]].forEach(([cx,cy])=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','4');c.setAttribute('fill','#1E293B');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.5');svg.appendChild(c);});
   });
   outer.appendChild(svg);
 }
