@@ -9,7 +9,8 @@
 - Application complète et testée : `anfama-workshop.html`.
 - **2 espaces de marque** (Anfama Consulting / Studio) + création libre via bouton « ＋ » (les nouveaux espaces sont **vierges**) et **suppression** via ✕ au survol de l'onglet (impossible de supprimer le dernier). Données isolées, thème de couleur par marque ; le nom de l'espace dans l'en-tête prend la **couleur de l'espace**.
 - **Filtre par type** (Marketing, RH, Process, Commercial, Stratégie, Gestion, Studio) sur toutes les sections.
-- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 📌 parking, 🗑 supprimer, **mode sélection multiple**) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, **années 2026-2030** avec sélecteur toujours visible, zoom 1/2/3 mois, fiche latérale, export **texte + CSV** Excel français) · Parking Lot (liège + post-it).
+- 5 phases : Brainstorming (cartes draggables, clic = menu personnes, 📌 parking, 🗑 supprimer, **mode sélection multiple**) · Matrice Impact/Effort · Projets · Roadmap (Gantt **Mois/Semaines**, **années 2026-2030** avec sélecteur toujours visible, zoom 1/2/3 mois, fiche latérale, **liaison de projets** (trait + déplacement groupé), export **texte + CSV** Excel français) · Parking Lot (liège + post-it, **qui porte l'idée** au clic).
+- Navigation entre phases via les **onglets** uniquement (boutons « Retour / Prioriser → » retirés).
 - **Animations** : entrée de phase en cascade, barres Gantt qui poussent, survols (cartes, post-it, avatars), modales en fondu (désactivées si `prefers-reduced-motion`).
 - Boutons des cartes : 📌 (épingle, gauche) puis 🗑 (supprimer, droite).
 - Équipe éditable, sauvegarde automatique (navigateur, clé `anf_ws4`).
@@ -56,8 +57,11 @@
 | 30 | 2026-06-11 | Suppression d'espaces : ✕ au survol des onglets (confirmation, garde dernier espace) — MAJ auto HANDOFF |
 | 31 | 2026-06-11 | Export CSV de la roadmap (séparateur ;, BOM UTF-8 pour Excel français) |
 | 32 | 2026-06-11 | Post-it : clic sur le prénom = menu équipe pour choisir qui porte l'idée (multi-personnes) |
+| 33 | 2026-06-11 | Gantt : lier des projets entre eux (trait pointillé) ; déplacer l'un déplace les liés en gardant les écarts |
+| 34 | 2026-06-11 | Retrait des boutons de navigation inter-sections (Prioriser/Retour/Projets/Roadmap) — onglets suffisent |
+| 35 | 2026-06-11 | MAJ automatique HANDOFF (multiple de 5) |
 
 ## Compteur de modifications
-- **Total : 32**
-- Dernière mise à jour automatique du handoff : modification n°30
-- Prochaine mise à jour automatique : modification n°35
+- **Total : 35**
+- Dernière mise à jour automatique du handoff : modification n°35
+- Prochaine mise à jour automatique : modification n°40

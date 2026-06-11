@@ -253,6 +253,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .schip.on-done{border-color:var(--green);background:#DCFCE7;color:#14532D;}
 .dr-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .dr-dates input{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;}
+.link-row{display:flex;flex-wrap:wrap;gap:6px;}
+.lchip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:20px;border:2px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;background:#fff;color:var(--text);transition:all .15s;}
+.lchip:hover{border-color:var(--orange);}
+.lc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.gr-link{font-size:9px;font-weight:700;color:#475569;background:#E2E8F0;border-radius:10px;padding:1px 5px;margin-left:3px;white-space:nowrap;}
 .dr-dates input:focus{outline:none;border-color:var(--orange);}
 .dr-ta{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;resize:vertical;min-height:60px;}
 .dr-ta:focus{outline:none;border-color:var(--orange);}
@@ -525,6 +530,7 @@ function render(){
   else if(S.phase===4)app.innerHTML=p4();
   else app.innerHTML=p5();
   document.getElementById('fiche').innerHTML=S.ficheId?ficheHTML(S.ficheId):'';
+  if(S.phase===4)requestAnimationFrame(drawGanttLinks);
 }
 window.go=n=>{closePeople();S.phase=n;S.selMode=false;S.selected=[];S._anim=true;render();};
 
@@ -542,7 +548,7 @@ function p1(){
   const active=S.topics.filter(t=>!t.parked&&matchCat(t));
   return `
 <div class="ph"><div class="ph-l"><h1>💡 Brainstorming</h1><p>Glissez les cartes pour les réorganiser · cliquez pour ajouter des personnes · 📌 parking</p></div>
-<div class="ph-r">${catFilterBar()}${S.selMode?`<button class="gf-btn" onclick="selectAll()">Tout sélectionner</button>${S.selected.length>0?`<button class="gf-btn" style="background:var(--red);border-color:var(--red);color:#fff" onclick="delSelected()">🗑 Supprimer (${S.selected.length})</button>`:''}<button class="btn ghost" onclick="toggleSelMode()">✕ Quitter</button>`:`<button class="btn ghost" onclick="toggleSelMode()">☑ Sélectionner</button><button class="btn ghost" onclick="openAddTopic()">+ Ajouter un sujet</button><button class="btn prim" onclick="go(2)">Prioriser →</button>`}</div></div>
+<div class="ph-r">${catFilterBar()}${S.selMode?`<button class="gf-btn" onclick="selectAll()">Tout sélectionner</button>${S.selected.length>0?`<button class="gf-btn" style="background:var(--red);border-color:var(--red);color:#fff" onclick="delSelected()">🗑 Supprimer (${S.selected.length})</button>`:''}<button class="btn ghost" onclick="toggleSelMode()">✕ Quitter</button>`:`<button class="btn ghost" onclick="toggleSelMode()">☑ Sélectionner</button><button class="btn prim" onclick="openAddTopic()">+ Ajouter un sujet</button>`}</div></div>
 <div class="tip">🖐️ <strong>Glissez les cartes</strong> pour les réorganiser · <strong>cliquez une carte</strong> pour ajouter / retirer des personnes · 🗑 pour supprimer</div>
 <div class="tgrid">${active.map(tc).join('')}<div class="add-card" onclick="openAddTopic()"><span style="font-size:26px">+</span>Ajouter un sujet</div></div>`;
 }
@@ -563,13 +569,14 @@ ${t.votes.length>0?`<div class="vcnt">${t.votes.length}</div>`:''}
 window.vote=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;const i=t.votes.indexOf(S.voter);if(i>=0)t.votes.splice(i,1);else t.votes.push(S.voter);persist();render();};
 window.setVoter=v=>{S.voter=v;render();};
 window.park=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=true;persist();toast('📌 Déplacé dans le Parking');render();};
-window.delTopic=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;if(!confirm('Supprimer le sujet « '+t.title+' » ? Cette action est définitive.'))return;S.topics=S.topics.filter(x=>x.id!==id);S.projects=S.projects.filter(p=>p.tid!==id);persist();toast('🗑 Sujet supprimé');render();};
+window.delTopic=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;if(!confirm('Supprimer le sujet « '+t.title+' » ? Cette action est définitive.'))return;S.topics=S.topics.filter(x=>x.id!==id);S.projects=S.projects.filter(p=>p.tid!==id);cleanLinks();persist();toast('🗑 Sujet supprimé');render();};
+function cleanLinks(){S.projects.forEach(p=>{if(p.links)p.links=p.links.filter(l=>S.projects.some(x=>x.tid===l));});}
 window.unpark=id=>{const t=S.topics.find(x=>x.id===id);if(!t)return;t.parked=false;persist();toast('↩︎ Réactivé');render();};
 window.toggleSelMode=()=>{S.selMode=!S.selMode;S.selected=[];render();};
 window.toggleSel=id=>{const i=S.selected.indexOf(id);if(i>=0)S.selected.splice(i,1);else S.selected.push(id);render();};
 window.selectAll=()=>{S.selected=S.topics.filter(t=>!t.parked&&matchCat(t)).map(t=>t.id);render();};
 window.selectNone=()=>{S.selected=[];render();};
-window.delSelected=()=>{if(!S.selected.length)return;if(!confirm(`Supprimer ${S.selected.length} sujet(s) ? Cette action est définitive.`))return;const rem=new Set(S.selected);S.topics=S.topics.filter(t=>!rem.has(t.id));S.projects=S.projects.filter(p=>!rem.has(p.tid));S.selected=[];S.selMode=false;persist();toast(`🗑 ${rem.size} sujet(s) supprimé(s)`);render();};
+window.delSelected=()=>{if(!S.selected.length)return;if(!confirm(`Supprimer ${S.selected.length} sujet(s) ? Cette action est définitive.`))return;const rem=new Set(S.selected);S.topics=S.topics.filter(t=>!rem.has(t.id));S.projects=S.projects.filter(p=>!rem.has(p.tid));cleanLinks();S.selected=[];S.selMode=false;persist();toast(`🗑 ${rem.size} sujet(s) supprimé(s)`);render();};
 
 // ─── MENU PERSONNES (cartes du brainstorming + post-it du parking) ─
 let peopleTid=null,peoplePos={x:0,y:0},peopleKind='topic';
@@ -620,7 +627,7 @@ function p2(){
   const placed=active.filter(t=>t.mx!=null);
   return `
 <div class="ph"><div class="ph-l"><h1>🎯 Matrice Impact / Effort</h1><p>Glissez chaque sujet selon son <strong>impact</strong> et l'<strong>effort</strong> nécessaire</p></div>
-<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="go(1)">← Retour</button><button class="btn prim" onclick="go(3)">Projets →</button></div></div>
+<div class="ph-r">${catFilterBar()}</div></div>
 <div class="tip">👆 Cliquez un sujet à gauche pour le poser · <strong>glissez</strong> une pastille pour la positionner · <strong>cliquez-la</strong> pour ajouter des personnes</div>
 <div class="prio-wrap">
   <div>
@@ -681,7 +688,7 @@ function p3(){
   const priorTops=S.topics.filter(t=>t.prio&&!t.parked&&matchCat(t)).sort((a,b)=>{const o={now:0,plan:1,del:2,drop:3};return(o[a.prio]||0)-(o[b.prio]||0);});
   return `
 <div class="ph"><div class="ph-l"><h1>📁 Définition des projets</h1><p>Objectif SMART, responsable et calendrier pour chaque projet</p></div>
-<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="go(2)">← Retour</button><button class="btn prim" onclick="go(4)">Roadmap →</button></div></div>
+<div class="ph-r">${catFilterBar()}</div></div>
 <div class="proj-wrap">
   <div>
     ${priorTops.length===0?`<div class="empty"><div class="ei">🎯</div><p>Aucun sujet priorisé.<br>Retournez à l'étape 2.</p></div>`:
@@ -785,7 +792,7 @@ window.saveProj=tid=>{
   capForm();const ep=S.ep;if(!ep)return;
   const topic=S.topics.find(t=>t.id===tid);
   const ex=S.projects.find(p=>p.tid===tid);
-  const prj={tid,name:ep.name||(topic?topic.title:''),obj:ep.obj||'',owners:ep.owners||[],start:ep.start||'',end:ep.end||'',status:ep.status||'todo',color:ep.color||PC[0],notes:ep.notes||'',tasks:ex?ex.tasks||[]:[]};
+  const prj={tid,name:ep.name||(topic?topic.title:''),obj:ep.obj||'',owners:ep.owners||[],start:ep.start||'',end:ep.end||'',status:ep.status||'todo',color:ep.color||PC[0],notes:ep.notes||'',tasks:ex?ex.tasks||[]:[],links:ex?ex.links||[]:[]};
   const i=S.projects.findIndex(p=>p.tid===tid);
   if(i>=0)S.projects[i]=prj;else S.projects.push(prj);
   S.ep=null;S.actP=null;persist();toast('✅ Projet enregistré !');render();
@@ -797,7 +804,7 @@ function p4(){
   const unfinished=S.topics.filter(t=>t.prio&&!t.parked&&matchCat(t)&&!S.projects.find(p=>p.tid===t.id));
   return `
 <div class="ph"><div class="ph-l"><h1>🗺️ Roadmap Anfama ${BRANDS[APP.active].label}</h1><p>${prjs.length} projet(s) · cliquez une barre pour la fiche · glissez-la (vue Mois) pour changer les dates</p></div>
-<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="go(3)">← Retour</button><button class="btn ghost" onclick="exportCsv()">📊 CSV</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
+<div class="ph-r">${catFilterBar()}<button class="btn ghost" onclick="exportCsv()">📊 CSV</button><button class="btn prim" onclick="exportRm()">📥 Exporter</button></div></div>
 ${ganttFilterBar()}
 <div class="leg-row">${Object.entries(CATS).map(([k,v])=>`<div class="leg"><div class="leg-sq" style="background:${v.h}"></div>${v.l}</div>`).join('')}</div>
 ${prjs.length===0?`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px"><div class="ei">📅</div><p>Aucun projet avec des dates définies.<br>Retournez à l'étape 3 pour compléter vos projets.</p></div>`:(S.gView==='weeks'?ganttWeeks(prjs):ganttMonths(prjs))}
@@ -835,8 +842,9 @@ function ganttFilterBar(){
 }
 function ganttRowLabel(p){
   const owners=(p.owners||[]).map(oid=>member(oid)).filter(Boolean);
+  const nl=(p.links||[]).filter(l=>fProj(l)).length;
   return `<div class="gr-l"><div class="cstrip" style="background:${p.color}"></div>
-    <div><div class="gr-nm">${p.name.length>25?p.name.slice(0,25)+'…':p.name}</div>
+    <div><div class="gr-nm">${p.name.length>25?p.name.slice(0,25)+'…':p.name}${nl?` <span class="gr-link" title="Lié à ${nl} projet(s)">🔗${nl}</span>`:''}</div>
     <div class="gr-ow">${owners.map(o=>`<span class="oa" style="background:${o.color}" title="${o.label}">${(o.label[0]||'?').toUpperCase()}</span>`).join('')}</div></div>
   </div>`;
 }
@@ -908,22 +916,62 @@ window.startBarDrag=(e,tid,mode)=>{
   const {n:gN,start:gStart}=_gCtx;
   const trackW=track.getBoundingClientRect().width;const monthW=trackW/gN;
   const startX=e.clientX;const origSi=mIdx(p.start),origEi=mIdx(p.end);
-  let moved=false,newSi=origSi,newEi=origEi;
+  // En mode déplacement, on embarque tout le groupe de projets liés (mêmes écarts conservés)
+  const grp=(mode==='move'?linkGroup(tid):[tid]).map(t=>{const gp=fProj(t);return {p:gp,si:mIdx(gp.start),ei:mIdx(gp.end)};});
+  let moved=false,newSi=origSi,newEi=origEi,curDm=0;
+  const drawLinks=()=>{if(grp.length>1)requestAnimationFrame(drawGanttLinks);};
   const onMove=ev=>{
-    const dx=ev.clientX-startX;const dm=Math.round(dx/monthW);
+    const dx=ev.clientX-startX;let dm=Math.round(dx/monthW);
     if(Math.abs(dx)>3)moved=true;
-    if(mode==='move'){const span=origEi-origSi;newSi=Math.max(gStart,Math.min(gStart+gN-1-span,origSi+dm));newEi=newSi+span;}
-    else if(mode==='l'){newSi=Math.max(gStart,Math.min(origEi,origSi+dm));newEi=origEi;}
-    else if(mode==='r'){newEi=Math.max(origSi,Math.min(gStart+gN-1,origEi+dm));newSi=origSi;}
-    bar.style.left=((newSi-gStart)*100/gN)+'%';bar.style.width=((newEi-newSi+1)*100/gN)+'%';
+    if(mode==='move'){
+      const span=origEi-origSi;
+      let lo=gStart-origSi,hi=gStart+gN-1-span-origSi; // garde la barre tirée dans l'année visible
+      grp.forEach(g=>{lo=Math.max(lo,-g.si);hi=Math.min(hi,(NM-1)-g.ei);}); // garde tout le groupe dans 2026-2030
+      dm=Math.max(lo,Math.min(hi,dm));curDm=dm;newSi=origSi+dm;newEi=origEi+dm;
+      grp.forEach(g=>{const b=document.getElementById('bar-'+g.p.tid);if(b){const ns=g.si+dm,ne=g.ei+dm;b.style.left=((ns-gStart)*100/gN)+'%';b.style.width=((ne-ns+1)*100/gN)+'%';}});
+      drawLinks();
+    }
+    else if(mode==='l'){newSi=Math.max(gStart,Math.min(origEi,origSi+dm));newEi=origEi;bar.style.left=((newSi-gStart)*100/gN)+'%';bar.style.width=((newEi-newSi+1)*100/gN)+'%';drawLinks();}
+    else if(mode==='r'){newEi=Math.max(origSi,Math.min(gStart+gN-1,origEi+dm));newSi=origSi;bar.style.left=((newSi-gStart)*100/gN)+'%';bar.style.width=((newEi-newSi+1)*100/gN)+'%';drawLinks();}
   };
   const onUp=()=>{
     document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);
-    if(moved){p.start=MONTHS[newSi].key;p.end=MONTHS[newEi].key;persist();if(S.ficheId===tid){render();}else{render();}toast('🗓️ Dates mises à jour');}
+    if(moved){
+      if(mode==='move'){grp.forEach(g=>{g.p.start=MONTHS[g.si+curDm].key;g.p.end=MONTHS[g.ei+curDm].key;});}
+      else{p.start=MONTHS[newSi].key;p.end=MONTHS[newEi].key;}
+      persist();render();toast(grp.length>1?`🔗 ${grp.length} projets liés déplacés`:'🗓️ Dates mises à jour');
+    }
     else{openFiche(tid);}
   };
   document.addEventListener('pointermove',onMove);document.addEventListener('pointerup',onUp);
 };
+// Trace les traits entre projets liés (vue Mois uniquement)
+function drawGanttLinks(){
+  const outer=document.querySelector('.gantt-outer');
+  const ex=outer&&outer.querySelector('.glink-svg');if(ex)ex.remove();
+  if(!outer||S.gView!=='months')return;
+  const drawn=new Set(),pairs=[];
+  S.projects.forEach(p=>(p.links||[]).forEach(l=>{const key=[p.tid,l].sort().join('|');if(drawn.has(key))return;drawn.add(key);const a=document.getElementById('bar-'+p.tid),b=document.getElementById('bar-'+l);if(a&&b)pairs.push([a,b]);}));
+  if(!pairs.length)return;
+  outer.style.position='relative';
+  const orect=outer.getBoundingClientRect(),sl=outer.scrollLeft,st=outer.scrollTop;
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','glink-svg');
+  svg.style.cssText=`position:absolute;left:0;top:0;width:${outer.scrollWidth}px;height:${outer.scrollHeight}px;pointer-events:none;z-index:6;overflow:visible`;
+  pairs.forEach(([a,b])=>{
+    const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+    const upper=(ar.top<=br.top)?ar:br,lower=(ar.top<=br.top)?br:ar;
+    const ax=upper.left+upper.width/2-orect.left+sl,ay=upper.bottom-orect.top+st;
+    const bx=lower.left+lower.width/2-orect.left+sl,by=lower.top-orect.top+st;
+    const my=(ay+by)/2;
+    const path=document.createElementNS(NS,'path');
+    path.setAttribute('d',`M ${ax} ${ay} C ${ax} ${my}, ${bx} ${my}, ${bx} ${by}`);
+    path.setAttribute('fill','none');path.setAttribute('stroke','#475569');path.setAttribute('stroke-width','2');path.setAttribute('stroke-dasharray','5 4');path.setAttribute('stroke-linecap','round');path.setAttribute('opacity','.85');
+    svg.appendChild(path);
+    [[ax,ay],[bx,by]].forEach(([cx,cy])=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','3.5');c.setAttribute('fill','#475569');svg.appendChild(c);});
+  });
+  outer.appendChild(svg);
+}
 window.exportRm=()=>{
   const lines=[`ROADMAP ANFAMA — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}\n\n`];
   lines.push(`PROJETS (${S.projects.length}) :\n`);
@@ -1008,6 +1056,10 @@ function ficheHTML(tid){
       <input type="month" value="${p.end}" onchange="ficheDate('${tid}','end',this.value)">
     </div>
 
+    <div class="dr-sec">🔗 Lié à <small style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0">déplacer ce projet déplace aussi les projets liés</small></div>
+    ${(()=>{const others=S.projects.filter(x=>x.tid!==tid);if(!others.length)return `<div style="font-size:12px;color:var(--muted)">Aucun autre projet à lier.</div>`;
+      return `<div class="link-row">${others.map(o=>{const on=(p.links||[]).includes(o.tid);return `<span class="lchip ${on?'on':''}" onclick="toggleLink('${tid}','${o.tid}')" style="${on?`border-color:${o.color};background:${o.color}1A;color:${o.color}`:''}"><span class="lc-dot" style="background:${o.color}"></span>${o.name.length>22?o.name.slice(0,22)+'…':o.name}${on?' ✓':''}</span>`;}).join('')}</div>`;})()}
+
     <div class="dr-sec">Qui intervient ?</div>
     <div class="owners-row">
       ${S.team.map(m=>{const sel=(p.owners||[]).includes(m.id);return`<span class="ochip" onclick="ficheOwner('${tid}','${m.id}')" style="${sel?`border-color:${m.color};background:${m.color}18;color:${m.color}`:`border-color:${m.color}30;color:${m.color}`}">${m.label}</span>`;}).join('')}
@@ -1041,6 +1093,8 @@ window.ficheField=(tid,k,v)=>{const p=fProj(tid);if(!p)return;p[k]=v;persist();r
 window.ficheStatus=(tid,st)=>{const p=fProj(tid);if(!p)return;p.status=st;persist();render();};
 window.ficheDate=(tid,k,v)=>{const p=fProj(tid);if(!p||!v)return;p[k]=v;if(mIdx(p.start)>mIdx(p.end)){if(k==='start')p.end=p.start;else p.start=p.end;}persist();render();};
 window.ficheOwner=(tid,oid)=>{const p=fProj(tid);if(!p)return;if(!p.owners)p.owners=[];const i=p.owners.indexOf(oid);if(i>=0)p.owners.splice(i,1);else p.owners.push(oid);persist();render();};
+window.toggleLink=(tid,otid)=>{const a=fProj(tid),b=fProj(otid);if(!a||!b)return;if(!a.links)a.links=[];if(!b.links)b.links=[];const i=a.links.indexOf(otid);if(i>=0){a.links.splice(i,1);const j=b.links.indexOf(tid);if(j>=0)b.links.splice(j,1);}else{a.links.push(otid);if(!b.links.includes(tid))b.links.push(tid);}persist();render();};
+function linkGroup(tid){const seen=new Set([tid]);const stack=[tid];while(stack.length){const cur=stack.pop();const cp=fProj(cur);if(!cp)continue;(cp.links||[]).forEach(l=>{if(!seen.has(l)&&fProj(l)){seen.add(l);stack.push(l);}});}return [...seen];}
 window.addTask=tid=>{const p=fProj(tid);if(!p)return;const inp=document.getElementById('ftask-'+tid);const v=inp?inp.value.trim():'';if(!v)return;if(!p.tasks)p.tasks=[];p.tasks.push({id:'tk'+Date.now(),text:v,done:false,who:[]});persist();render();};
 window.toggleTask=(tid,kid)=>{const p=fProj(tid);if(!p)return;const tk=(p.tasks||[]).find(x=>x.id===kid);if(tk)tk.done=!tk.done;persist();render();};
 window.delTask=(tid,kid)=>{const p=fProj(tid);if(!p)return;p.tasks=(p.tasks||[]).filter(x=>x.id!==kid);persist();render();};
