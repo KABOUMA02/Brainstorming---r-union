@@ -964,16 +964,18 @@ function drawGanttLinks(){
   svg.style.cssText=`position:absolute;left:0;top:0;width:${outer.scrollWidth}px;height:${outer.scrollHeight}px;pointer-events:none;z-index:7;overflow:visible`;
   pairs.forEach(([a,b])=>{
     const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
-    // point de départ/arrivée = bord DROIT (fin) de chaque barre, à mi-hauteur
-    const ax=ar.right-orect.left+sl,ay=ar.top+ar.height/2-orect.top+st;
-    const bx=br.right-orect.left+sl,by=br.top+br.height/2-orect.top+st;
-    const cx=Math.max(ax,bx)+16; // canal vertical à droite des deux barres
-    // tracé en angle droit (carré) : sort du bout → vertical dans le canal → rentre au bout de l'autre
-    const d=`M ${ax} ${ay} L ${cx} ${ay} L ${cx} ${by} L ${bx} ${by}`;
+    // la source est la barre du HAUT : le trait descend toujours (jamais vers le haut)
+    const aUp=ar.top<=br.top, src=aUp?ar:br, tgt=aUp?br:ar;
+    const srcL=src.left-orect.left+sl, srcR=src.right-orect.left+sl, srcMy=src.top+src.height/2-orect.top+st;
+    const tgtL=tgt.left-orect.left+sl, tgtR=tgt.right-orect.left+sl, tgtMy=tgt.top+tgt.height/2-orect.top+st;
+    let sx,ex;
+    if((tgtL+tgtR)/2>=(srcL+srcR)/2){ sx=srcR; ex=tgtL; } // cible devant (droite) : bout droit → début gauche
+    else { sx=srcL; ex=tgtR; }                              // cible derrière (gauche) : bout gauche → fin droite
+    // descend d'abord, puis horizontal jusqu'au bord de l'autre tâche
+    const d=`M ${sx} ${srcMy} L ${sx} ${tgtMy} L ${ex} ${tgtMy}`;
     const halo=document.createElementNS(NS,'path');halo.setAttribute('d',d);halo.setAttribute('fill','none');halo.setAttribute('stroke','#fff');halo.setAttribute('stroke-width','5');halo.setAttribute('stroke-linejoin','miter');svg.appendChild(halo);
     const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#1E293B');path.setAttribute('stroke-width','2');path.setAttribute('stroke-linejoin','miter');svg.appendChild(path);
-    // petits carrés aux extrémités (sur le bord de chaque barre)
-    [[ax,ay],[bx,by]].forEach(([px,py])=>{const r=document.createElementNS(NS,'rect');r.setAttribute('x',px-3.5);r.setAttribute('y',py-3.5);r.setAttribute('width',7);r.setAttribute('height',7);r.setAttribute('fill','#1E293B');r.setAttribute('stroke','#fff');r.setAttribute('stroke-width','1.5');svg.appendChild(r);});
+    [[sx,srcMy],[ex,tgtMy]].forEach(([px,py])=>{const r=document.createElementNS(NS,'rect');r.setAttribute('x',px-3.5);r.setAttribute('y',py-3.5);r.setAttribute('width',7);r.setAttribute('height',7);r.setAttribute('fill','#1E293B');r.setAttribute('stroke','#fff');r.setAttribute('stroke-width','1.5');svg.appendChild(r);});
   });
   outer.appendChild(svg);
 }
