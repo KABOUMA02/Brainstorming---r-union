@@ -685,27 +685,27 @@ window.startDotDrag=(e,tid)=>{
 
 // ─── PHASE 3 · PROJECTS ──────────────────────────────────────────
 function p3(){
-  const priorTops=S.topics.filter(t=>t.prio&&!t.parked&&matchCat(t)).sort((a,b)=>{const o={now:0,plan:1,del:2,drop:3};return(o[a.prio]||0)-(o[b.prio]||0);});
+  // Tous les sujets non parkés : priorisés d'abord, puis les autres (création directe possible sans passer par la matrice)
+  const tops=S.topics.filter(t=>!t.parked&&matchCat(t)).sort((a,b)=>{const o={now:0,plan:1,del:2,drop:3};return((a.prio?o[a.prio]:9))-((b.prio?o[b.prio]:9));});
   return `
-<div class="ph"><div class="ph-l"><h1>📁 Définition des projets</h1><p>Objectif SMART, responsable et calendrier pour chaque projet</p></div>
+<div class="ph"><div class="ph-l"><h1>📁 Définition des projets</h1><p>Objectif SMART, responsable et calendrier pour chaque projet · cliquez un sujet pour créer son projet</p></div>
 <div class="ph-r">${catFilterBar()}</div></div>
 <div class="proj-wrap">
   <div>
-    ${priorTops.length===0?`<div class="empty"><div class="ei">🎯</div><p>Aucun sujet priorisé.<br>Retournez à l'étape 2.</p></div>`:
-    priorTops.map(t=>{
+    ${tops.length===0?`<div class="empty"><div class="ei">🎯</div><p>Aucun sujet.<br>Ajoutez-en à l'étape Brainstorming.</p></div>`:
+    tops.map(t=>{
       const prj=S.projects.find(p=>p.tid===t.id);
       const q=QUADS.find(x=>x.id===t.prio);
       return `<div class="prj-item ${S.actP===t.id?'on':''}" onclick="openPF('${t.id}')">
-        <div class="prj-dot" style="background:${cat(t).h}18">${q?q.i:'📌'}</div>
+        <div class="prj-dot" style="background:${cat(t).h}18">${q?q.i:'📝'}</div>
         <div style="flex:1;min-width:0">
           <div class="prj-nm">${t.title}</div>
-          <div class="prj-mt">${q?q.l:''} · ${cat(t).l}</div>
+          <div class="prj-mt">${q?q.l:'À prioriser'} · ${cat(t).l}</div>
           ${prj?`<div style="font-size:10px;color:#16A34A;margin-top:2px">✓ Projet créé · ${prj.start} → ${prj.end}</div>`:`<div style="font-size:10px;color:var(--muted);margin-top:2px">Cliquer pour définir →</div>`}
         </div>
         ${prj?`<span style="color:#22C55E;font-size:16px;margin-left:auto;flex-shrink:0">✓</span>`:''}
       </div>`;
     }).join('')}
-    ${S.topics.filter(t=>!t.prio&&!t.parked).length>0?`<div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center">${S.topics.filter(t=>!t.prio&&!t.parked).length} sujet(s) non priorisés</div>`:''}
   </div>
   <div id="pfc">
     ${S.actP?pForm():`<div class="empty" style="background:#fff;border:1px solid var(--border);border-radius:12px;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center">
@@ -962,20 +962,34 @@ function drawGanttLinks(){
   const NS='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','glink-svg');
   svg.style.cssText=`position:absolute;left:0;top:0;width:${outer.scrollWidth}px;height:${outer.scrollHeight}px;pointer-events:none;z-index:7;overflow:visible`;
+  // tracé orthogonal à coins arrondis
+  const rp=(pts,rad)=>{let d=`M ${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const p0=pts[i-1],p1=pts[i],p2=pts[i+1];const l1=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])||1,l2=Math.hypot(p2[0]-p1[0],p2[1]-p1[1])||1;const r=Math.max(0,Math.min(rad,l1/2,l2/2));const b=[p1[0]-(p1[0]-p0[0])/l1*r,p1[1]-(p1[1]-p0[1])/l1*r],a2=[p1[0]+(p2[0]-p1[0])/l2*r,p1[1]+(p2[1]-p1[1])/l2*r];d+=` L ${b[0]} ${b[1]} Q ${p1[0]} ${p1[1]} ${a2[0]} ${a2[1]}`;}const e=pts[pts.length-1];return d+` L ${e[0]} ${e[1]}`;};
+  const COL='#64748B',GAP=14,MIN=20,R=7;
   pairs.forEach(([a,b])=>{
     const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
     // la source est la barre du HAUT : le trait descend toujours (jamais vers le haut)
     const aUp=ar.top<=br.top, src=aUp?ar:br, tgt=aUp?br:ar;
     const srcL=src.left-orect.left+sl, srcR=src.right-orect.left+sl, srcMy=src.top+src.height/2-orect.top+st;
     const tgtL=tgt.left-orect.left+sl, tgtR=tgt.right-orect.left+sl, tgtMy=tgt.top+tgt.height/2-orect.top+st;
-    let sx,ex;
-    if((tgtL+tgtR)/2>=(srcL+srcR)/2){ sx=srcR; ex=tgtL; } // cible devant (droite) : bout droit → début gauche
-    else { sx=srcL; ex=tgtR; }                              // cible derrière (gauche) : bout gauche → fin droite
-    // descend d'abord, puis horizontal jusqu'au bord de l'autre tâche
-    const d=`M ${sx} ${srcMy} L ${sx} ${tgtMy} L ${ex} ${tgtMy}`;
-    const halo=document.createElementNS(NS,'path');halo.setAttribute('d',d);halo.setAttribute('fill','none');halo.setAttribute('stroke','#fff');halo.setAttribute('stroke-width','5');halo.setAttribute('stroke-linejoin','miter');svg.appendChild(halo);
-    const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#1E293B');path.setAttribute('stroke-width','2');path.setAttribute('stroke-linejoin','miter');svg.appendChild(path);
-    [[sx,srcMy],[ex,tgtMy]].forEach(([px,py])=>{const r=document.createElementNS(NS,'rect');r.setAttribute('x',px-3.5);r.setAttribute('y',py-3.5);r.setAttribute('width',7);r.setAttribute('height',7);r.setAttribute('fill','#1E293B');r.setAttribute('stroke','#fff');r.setAttribute('stroke-width','1.5');svg.appendChild(r);});
+    // le canal vertical reste dans l'espace LIBRE, jamais au-dessus d'une barre
+    let sx,ex,cx;
+    if(tgtL>=srcR+MIN){            // cible nettement devant : fin (bout droit) → début (bord gauche), canal dans le trou
+      sx=srcR; ex=tgtL; cx=Math.min(srcR+GAP,(srcR+tgtL)/2);
+    } else if(tgtR<=srcL-MIN){     // cible nettement derrière : fin (bout gauche) → fin (bord droit)
+      sx=srcL; ex=tgtR; cx=Math.max(srcL-GAP,(srcL+tgtR)/2);
+    } else {                       // chevauchement : on contourne par la droite des deux barres
+      sx=srcR; ex=tgtR; cx=Math.max(srcR,tgtR)+GAP;
+    }
+    // décrochage horizontal depuis le bout, descente, puis entrée dans l'autre tâche
+    const pts=[[sx,srcMy],[cx,srcMy],[cx,tgtMy],[ex,tgtMy]];
+    const d=rp(pts,R);
+    const halo=document.createElementNS(NS,'path');halo.setAttribute('d',d);halo.setAttribute('fill','none');halo.setAttribute('stroke','#fff');halo.setAttribute('stroke-width','4.5');halo.setAttribute('stroke-linecap','round');halo.setAttribute('stroke-linejoin','round');svg.appendChild(halo);
+    const path=document.createElementNS(NS,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke',COL);path.setAttribute('stroke-width','2');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.appendChild(path);
+    // pastille au départ (bout de la source)
+    const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx',sx);dot.setAttribute('cy',srcMy);dot.setAttribute('r','3');dot.setAttribute('fill',COL);svg.appendChild(dot);
+    // flèche à l'arrivée (entrée dans l'autre tâche)
+    const dir=(ex>=cx)?1:-1;
+    const tri=document.createElementNS(NS,'polygon');tri.setAttribute('points',`${ex},${tgtMy} ${ex-dir*7},${tgtMy-4.5} ${ex-dir*7},${tgtMy+4.5}`);tri.setAttribute('fill',COL);svg.appendChild(tri);
   });
   outer.appendChild(svg);
 }

@@ -63,8 +63,11 @@
 | 36 | 2026-06-11 | Liens Gantt plus visibles (halo blanc + pastilles), tracés aussi en vue Semaines, redessin au scroll/resize |
 | 37 | 2026-06-11 | Liens Gantt : tracé en angle droit (carré) partant du bout des barres, carrés aux extrémités |
 | 38 | 2026-06-11 | Liens Gantt : routage finish-to-start (bout→début selon la position), descend toujours (jamais vers le haut) |
+| 39 | 2026-06-11 | Liens Gantt façon ClickUp : décrochage + angles arrondis + flèche à l'arrivée |
+| 40 | 2026-06-11 | Liens Gantt : canal vertical dans l'espace libre / contournement — ne passe plus sur les barres — MAJ auto HANDOFF |
+| 41 | 2026-06-11 | Définition des projets : tous les sujets s'affichent (création directe sans passer par la Matrice) |
 
 ## Compteur de modifications
-- **Total : 38**
-- Dernière mise à jour automatique du handoff : modification n°35
-- Prochaine mise à jour automatique : modification n°40
+- **Total : 41**
+- Dernière mise à jour automatique du handoff : modification n°40
+- Prochaine mise à jour automatique : modification n°45
